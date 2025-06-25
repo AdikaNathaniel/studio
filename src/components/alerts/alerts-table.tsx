@@ -23,13 +23,21 @@ export default function AlertsTable() {
 
   const filteredAlerts = useMemo(() => {
     return mockAlerts.filter((alert) => {
-      const alertDate = new Date(alert.timestamp);
       const isNodeMatch = nodeFilter === 'all' || alert.nodeId === nodeFilter;
       const isSeverityMatch = severityFilter === 'all' || alert.severity === severityFilter;
-      const isDateMatch = !dateFilter || (dateFilter.from && !dateFilter.to) ? 
-        format(alertDate, 'yyyy-MM-dd') === format(dateFilter.from, 'yyyy-MM-dd') :
-        (dateFilter.from && dateFilter.to ? isWithinInterval(alertDate, { start: dateFilter.from, end: dateFilter.to }) : true);
-        
+
+      let isDateMatch = true;
+      if (dateFilter?.from) {
+        const alertDate = new Date(alert.timestamp);
+        if (dateFilter.to) {
+          // Date range
+          isDateMatch = isWithinInterval(alertDate, { start: dateFilter.from, end: dateFilter.to });
+        } else {
+          // Single date
+          isDateMatch = format(alertDate, 'yyyy-MM-dd') === format(dateFilter.from, 'yyyy-MM-dd');
+        }
+      }
+      
       return isNodeMatch && isSeverityMatch && isDateMatch;
     });
   }, [nodeFilter, severityFilter, dateFilter]);
