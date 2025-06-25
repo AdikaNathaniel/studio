@@ -9,6 +9,8 @@ import type { Node } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
 import { Wifi } from "lucide-react";
 import { cn } from '@/lib/utils';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 
 export default function NodesTable() {
   const { toast } = useToast();
@@ -44,11 +46,37 @@ export default function NodesTable() {
     }
   };
 
+  const getHealthBadge = (health: Node['health']) => {
+    switch (health) {
+      case 'ok':
+        return <Badge className="bg-green-500/20 text-green-400 border-green-500/40 capitalize">OK</Badge>;
+      case 'warning':
+        return <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/40 capitalize">Warning</Badge>;
+      case 'error':
+        return <Badge variant="destructive" className="capitalize">Error</Badge>;
+      default:
+        return <Badge variant="secondary" className="capitalize">{health}</Badge>;
+    }
+  };
+
+  const getStatusBadge = (status: Node['status']) => {
+    return (
+      <Badge className={cn(
+        "capitalize",
+        status === 'active' 
+          ? 'bg-green-500/20 text-green-400 border-green-500/40' 
+          : 'bg-muted-foreground/30 text-muted-foreground border-muted-foreground/40'
+      )}>
+        {status}
+      </Badge>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div>
         <h2 className="text-2xl font-bold tracking-tight mb-4 flex justify-between items-center">
-          <span>Farm</span>
+          <span>Node Status Grid</span>
         </h2>
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-4">
           {mockNodes.map((node) => (
@@ -91,16 +119,13 @@ export default function NodesTable() {
                 <span className="text-muted-foreground">Battery Level</span>
                 <span className="font-medium">{selectedNode.battery}%</span>
               </div>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center border-b pb-2">
                 <span className="text-muted-foreground">Status</span>
-                 <span className={cn(
-                  "font-medium capitalize px-2 py-1 text-xs rounded-full",
-                  selectedNode.status === 'active' 
-                    ? 'bg-green-500/20 text-green-400' 
-                    : 'bg-red-500/20 text-red-400'
-                )}>
-                  {selectedNode.status}
-                </span>
+                {getStatusBadge(selectedNode.status)}
+              </div>
+               <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Health</span>
+                {getHealthBadge(selectedNode.health)}
               </div>
             </div>
           </CardContent>
@@ -110,6 +135,43 @@ export default function NodesTable() {
             <p className="text-muted-foreground">Select a node to see its details.</p>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>All Nodes</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Node ID</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Health</TableHead>
+                <TableHead>Battery</TableHead>
+                <TableHead>Last Activity</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {mockNodes.map((node) => (
+                <TableRow 
+                  key={node.id} 
+                  onClick={() => setSelectedNode(node)} 
+                  className={cn(
+                    "cursor-pointer", 
+                    selectedNode?.id === node.id && 'bg-accent/50 hover:bg-accent/60'
+                  )}
+                >
+                  <TableCell className="font-medium">{node.id}</TableCell>
+                  <TableCell>{getStatusBadge(node.status)}</TableCell>
+                  <TableCell>{getHealthBadge(node.health)}</TableCell>
+                  <TableCell>{node.battery}%</TableCell>
+                  <TableCell>{formatDistanceToNow(new Date(node.lastPing), { addSuffix: true })}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
