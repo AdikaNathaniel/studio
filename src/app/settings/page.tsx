@@ -37,6 +37,13 @@ export default function SettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  const [isEditingPersonalInfo, setIsEditingPersonalInfo] = useState(false);
+  const [personalInfo, setPersonalInfo] = useState({
+    name: user?.name || 'Anonymous User',
+    email: user?.email || 'N/A',
+    phone: '+1 (555) 123-4567',
+  });
+
   const [isEditingFarmInfo, setIsEditingFarmInfo] = useState(false);
   const [farmInfo, setFarmInfo] = useState({
     name: 'Green Valley Farms',
@@ -44,6 +51,19 @@ export default function SettingsPage() {
     latitude: '36.7783',
     longitude: '-119.4179',
   });
+  
+  const handlePersonalInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setPersonalInfo(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSavePersonalInfo = () => {
+    setIsEditingPersonalInfo(false);
+    toast({
+      title: "Personal Details Saved",
+      description: "Your information has been updated.",
+    });
+  };
 
   const handleFarmInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -83,14 +103,14 @@ export default function SettingsPage() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-grow">
-            <h2 className="text-2xl font-bold">{user?.name || 'Anonymous User'}</h2>
+            <h2 className="text-2xl font-bold">{personalInfo.name}</h2>
             <p className="text-muted-foreground">
               {role.charAt(0).toUpperCase() + role.slice(1)}
             </p>
           </div>
           <Button variant="outline" size="icon" disabled={isViewOnly}>
             <Pencil className="h-4 w-4" />
-            <span className="sr-only">Edit Profile</span>
+            <span className="sr-only">Edit Profile Picture</span>
           </Button>
         </CardContent>
       </Card>
@@ -99,31 +119,50 @@ export default function SettingsPage() {
         <div className="lg:col-span-2 space-y-8">
           {/* Personal Details */}
           <Card>
-            <CardHeader>
-              <CardTitle>Personal Details</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Personal Details</CardTitle>
+                <Button variant="outline" size="sm" onClick={() => {
+                    if (isEditingPersonalInfo) {
+                      handleSavePersonalInfo();
+                    } else {
+                      setIsEditingPersonalInfo(true);
+                    }
+                }} disabled={isViewOnly}>
+                    {isEditingPersonalInfo ? 'Save' : 'Edit'}
+                </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <User className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">{user?.name || 'N/A'}</span>
-                </div>
-                <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">{user?.email || 'N/A'}</span>
-                </div>
-                 <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Phone className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">+1 (555) 123-4567</span>
-                </div>
-                 <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
-              </div>
+              {isEditingPersonalInfo ? (
+                <>
+                  <div className="grid gap-2">
+                    <Label htmlFor="userName">Full Name</Label>
+                    <Input id="userName" name="name" value={personalInfo.name} onChange={handlePersonalInfoChange} disabled={isViewOnly} />
+                  </div>
+                   <div className="grid gap-2">
+                    <Label htmlFor="userEmail">Email</Label>
+                    <Input id="userEmail" name="email" type="email" value={personalInfo.email} onChange={handlePersonalInfoChange} disabled={isViewOnly} />
+                  </div>
+                   <div className="grid gap-2">
+                    <Label htmlFor="userPhone">Phone</Label>
+                    <Input id="userPhone" name="phone" type="tel" value={personalInfo.phone} onChange={handlePersonalInfoChange} disabled={isViewOnly} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3">
+                    <User className="h-5 w-5 text-muted-foreground" />
+                    <span className="font-medium">{personalInfo.name}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Mail className="h-5 w-5 text-muted-foreground" />
+                    <span className="font-medium">{personalInfo.email}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Phone className="h-5 w-5 text-muted-foreground" />
+                    <span className="font-medium">{personalInfo.phone}</span>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
 
