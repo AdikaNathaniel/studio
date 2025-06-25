@@ -34,3 +34,12 @@ export type Log = {
   eventType: 'alert' | 'connection' | 'disconnection' | 'system';
   details: string;
 };
+
+export interface WeatherData {
+  date: string;
+  tempHigh: number;
+  tempLow: number;
+  precipitation: number;
+  windSpeed: number;
+  condition: 'Sunny' | 'Cloudy' | 'Rain' | 'Thunderstorm' | 'Snow';
+}
