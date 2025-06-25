@@ -39,10 +39,10 @@ export default function ActivitySlideshow() {
                     <CardDescription>{currentChart.description}</CardDescription>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevSlide}>
+                    <Button variant="secondary" size="icon" className="h-8 w-8" onClick={prevSlide}>
                         <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextSlide}>
+                    <Button variant="secondary" size="icon" className="h-8 w-8" onClick={nextSlide}>
                         <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
