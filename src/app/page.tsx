@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import React from 'react';
 import Link from 'next/link';
 import ActivitySlideshow from '@/components/dashboard/activity-slideshow';
+import { mockNodes } from '@/lib/mock-data';
 
 function StatCard({ href, title, value, icon: Icon, details, colorClass, gradientClass }: { href?: string, title: string, value: string, icon: React.ElementType, details?: React.ReactNode, colorClass?: string, gradientClass?: string }) {
   const content = (
@@ -17,7 +18,7 @@ function StatCard({ href, title, value, icon: Icon, details, colorClass, gradien
       </CardHeader>
       <CardContent>
         <div className="text-3xl font-bold">{value}</div>
-        {details && <div className="text-xs text-primary-foreground/80">{details}</div>}
+        {details && <div className="text-sm text-primary-foreground/80">{details}</div>}
       </CardContent>
     </Card>
   );
@@ -50,6 +51,11 @@ function QuickActions() {
 }
 
 export default function DashboardPage() {
+  const activeNodesCount = mockNodes.filter(n => n.status === 'active').length;
+  const okNodesCount = mockNodes.filter(n => n.health === 'ok').length;
+  const warningNodesCount = mockNodes.filter(n => n.health === 'warning').length;
+  const errorNodesCount = mockNodes.filter(n => n.health === 'error').length;
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
@@ -63,13 +69,13 @@ export default function DashboardPage() {
         <StatCard 
             href="/nodes"
             title="Active Nodes" 
-            value="10" 
+            value={activeNodesCount.toString()}
             icon={Wifi} 
             details={
                 <div className="flex items-center gap-4 mt-2">
-                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-green-400"></span>4</div>
-                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-yellow-400"></span>2</div>
-                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-400"></span>2</div>
+                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-green-400"></span>{okNodesCount}</div>
+                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-yellow-400"></span>{warningNodesCount}</div>
+                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-400"></span>{errorNodesCount}</div>
                 </div>
             }
             colorClass="bg-primary"
