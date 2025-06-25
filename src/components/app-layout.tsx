@@ -3,110 +3,137 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarInset,
-  SidebarTrigger,
-  SidebarFooter,
-} from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import {
-  LayoutDashboard,
-  HardDrive,
-  Siren,
-  List,
-  Wheat,
-  User,
-  LogOut,
-} from 'lucide-react';
+import { Bell, LayoutGrid, Settings, Share2 } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
-const menuItems = [
-  {
-    href: '/',
-    label: 'Dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    href: '/nodes',
-    label: 'Nodes',
-    icon: HardDrive,
-  },
-  {
-    href: '/alerts',
-    label: 'Alerts',
-    icon: Siren,
-  },
-  {
-    href: '/logs',
-    label: 'Logs',
-    icon: List,
-  },
+const navItems = [
+  { href: '/nodes', icon: Share2, label: 'Nodes' },
+  { href: '/', icon: LayoutGrid, label: 'Dashboard' },
+  { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+function AppHeader() {
+  return (
+    <header className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm">
+      <div className="container mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+        <Link href="/" className="flex items-center gap-2">
+           <svg
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 0L29.8564 8V24L16 32L2.14359 24V8L16 0Z"
+                fill="url(#paint0_linear_1_2)"
+              />
+              <path
+                d="M16 3.0641L27.7128 9.5V22.5L16 28.9359L4.28718 22.5V9.5L16 3.0641Z"
+                fill="url(#paint1_linear_1_2)"
+              />
+              <path
+                d="M16 5.89744L25.5692 11V21L16 26.1026L6.43077 21V11L16 5.89744Z"
+                fill="url(#paint2_linear_1_2)"
+              />
+              <path
+                d="M16 8.73077L22.2564 12.25V19.75L16 23.2692L9.74359 19.75V12.25L16 8.73077Z"
+                fill="url(#paint3_linear_1_2)"
+              />
+              <defs>
+                <linearGradient
+                  id="paint0_linear_1_2"
+                  x1="16"
+                  y1="0"
+                  x2="16"
+                  y2="32"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#00A99D" />
+                  <stop offset="1" stopColor="#00E5D7" />
+                </linearGradient>
+                <linearGradient
+                  id="paint1_linear_1_2"
+                  x1="16"
+                  y1="3.0641"
+                  x2="16"
+                  y2="28.9359"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#2D295D" />
+                  <stop offset="1" stopColor="#252159" />
+                </linearGradient>
+                <linearGradient
+                  id="paint2_linear_1_2"
+                  x1="16"
+                  y1="5.89744"
+                  x2="16"
+                  y2="26.1026"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#00A99D" />
+                  <stop offset="1" stopColor="#00E5D7" />
+                </linearGradient>
+                <linearGradient
+                  id="paint3_linear_1_2"
+                  x1="16"
+                  y1="8.73077"
+                  x2="16"
+                  y2="23.2692"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#2D295D" />
+                  <stop offset="1" stopColor="#252159" />
+                </linearGradient>
+              </defs>
+            </svg>
+        </Link>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" className="relative">
+            <Bell className="size-6" />
+            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500"></span>
+            <span className="sr-only">Notifications</span>
+          </Button>
+        </div>
+      </div>
+      <Separator />
+    </header>
+  );
+}
+
+function BottomNavBar() {
   const pathname = usePathname();
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="shrink-0">
-              <Wheat className="size-5 text-primary" />
-            </Button>
-            <div className="flex flex-col">
-              <span className="font-headline font-semibold text-lg tracking-tight">
-                Farm Sentinel
-              </span>
-            </div>
-            <div className="flex-1" />
-            <SidebarTrigger className="hidden md:flex" />
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            {menuItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-           <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Profile">
-                        <User />
-                        <span>Jane Farmer</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Log out">
-                        <LogOut />
-                        <span>Log out</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-           </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <div className="p-4 sm:p-6 lg:p-8">{children}</div>
-      </SidebarInset>
-    </SidebarProvider>
+    <footer className="fixed bottom-0 z-10 w-full border-t bg-background/95 backdrop-blur-sm md:hidden">
+      <nav className="mx-auto flex h-16 max-w-md items-center justify-around px-4">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              'flex flex-col items-center gap-1 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground',
+              pathname === item.href ? 'text-cyan-400' : 'text-foreground/70'
+            )}
+          >
+            <item.icon className="size-6" />
+          </Link>
+        ))}
+      </nav>
+    </footer>
+  );
+}
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader />
+      <main className="flex-1 container mx-auto max-w-5xl p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+        {children}
+      </main>
+      <BottomNavBar />
+    </div>
   );
 }
