@@ -17,10 +17,12 @@ export default function DashboardPage() {
         <HealthCards />
       </Suspense>
 
-      <div className="space-y-8">
-        <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
-          <ActivitySlideshow />
-        </Suspense>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
+            <ActivitySlideshow />
+          </Suspense>
+        </div>
         <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
           <RecentAlerts />
         </Suspense>

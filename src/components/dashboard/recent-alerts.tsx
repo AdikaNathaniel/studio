@@ -1,6 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { mockAlerts } from "@/lib/mock-data";
 import { formatDistanceToNow } from "date-fns";
 
@@ -19,12 +22,12 @@ export default function RecentAlerts() {
   };
 
   return (
-    <Card>
+    <Card className="flex flex-col h-full">
       <CardHeader>
         <CardTitle>Recent Alerts</CardTitle>
         <CardDescription>A summary of the latest bird detection alerts.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-grow">
         <Table>
           <TableHeader>
             <TableRow>
@@ -44,6 +47,14 @@ export default function RecentAlerts() {
           </TableBody>
         </Table>
       </CardContent>
+      <CardFooter>
+        <Button asChild className="w-full">
+          <Link href="/alerts">
+            View All Alerts
+            <ArrowRight className="ml-2" />
+          </Link>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
