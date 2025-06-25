@@ -4,11 +4,10 @@ import React from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { predictBirdActivityAction } from '@/lib/actions';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Loader2, Feather } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import BirdDetectionFrequencyChart from '../activity/bird-detection-frequency-chart';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -25,24 +24,18 @@ export default function BirdActivityPredictor() {
   const [state, dispatch] = useFormState(predictBirdActivityAction, initialState);
 
   return (
-    <Card>
-      <form action={dispatch}>
+    <Card className="flex flex-col h-full">
+      <form action={dispatch} className="flex flex-col h-full">
         <CardHeader>
           <CardTitle>Bird Activity Prediction</CardTitle>
-          <CardDescription>Use weather data to predict potential bird activity with AI.</CardDescription>
+          <CardDescription>Analyzes recent detection frequency to predict future activity.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="temperature">Temperature (°C)</Label>
-            <Input id="temperature" name="temperature" type="number" step="0.1" placeholder="e.g., 25.5" required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="humidity">Humidity (%)</Label>
-            <Input id="humidity" name="humidity" type="number" step="0.1" placeholder="e.g., 60" required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="rainfall">Rainfall (mm)</Label>
-            <Input id="rainfall" name="rainfall" type="number" step="0.1" placeholder="e.g., 0" required />
+        <CardContent className="flex-grow space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Based on the 24-hour detection frequency data shown below. Click predict to get an AI-powered forecast.
+          </p>
+          <div className="h-48">
+             <BirdDetectionFrequencyChart />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">

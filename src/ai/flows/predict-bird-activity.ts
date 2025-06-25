@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview Predicts potential bird activity based on weather sensor data.
+ * @fileOverview Predicts potential bird activity based on historical detection frequency.
  *
  * - predictBirdActivity - A function that predicts bird activity.
  * - PredictBirdActivityInput - The input type for the predictBirdActivity function.
@@ -12,10 +12,13 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+const DetectionFrequencyEntrySchema = z.object({
+  time: z.string().describe('The time of day (HH:MM format).'),
+  detections: z.number().describe('The number of bird detections at this time.'),
+});
+
 const PredictBirdActivityInputSchema = z.object({
-  temperature: z.number().describe('The current temperature in Celsius.'),
-  humidity: z.number().describe('The current humidity as a percentage.'),
-  rainfall: z.number().describe('The rainfall in millimeters.'),
+  detectionFrequency: z.array(DetectionFrequencyEntrySchema).describe('A list of bird detection frequencies over a period of time.'),
 });
 
 export type PredictBirdActivityInput = z.infer<typeof PredictBirdActivityInputSchema>;
@@ -23,8 +26,8 @@ export type PredictBirdActivityInput = z.infer<typeof PredictBirdActivityInputSc
 const PredictBirdActivityOutputSchema = z.object({
   activityLevel: z
     .enum(['low', 'medium', 'high'])
-    .describe('The predicted bird activity level.'),
-  reasoning: z.string().describe('The reasoning behind the prediction.'),
+    .describe('The predicted bird activity level for the next few hours.'),
+  reasoning: z.string().describe('The reasoning behind the prediction, based on trends and peak times.'),
 });
 
 export type PredictBirdActivityOutput = z.infer<typeof PredictBirdActivityOutputSchema>;
@@ -37,16 +40,13 @@ const prompt = ai.definePrompt({
   name: 'predictBirdActivityPrompt',
   input: {schema: PredictBirdActivityInputSchema},
   output: {schema: PredictBirdActivityOutputSchema},
-  prompt: `You are an expert in predicting bird activity based on weather data.
+  prompt: `You are an expert in analyzing bird activity patterns. Given the following bird detection frequency data from the last 24 hours, predict the likely future bird activity level (low, medium, or high) for the next few hours and explain your reasoning. Look for trends, patterns, and peak activity times.
 
-  Given the following weather conditions, predict the bird activity level (low, medium, or high) and explain your reasoning.
-
-  Temperature: {{temperature}} Celsius
-  Humidity: {{humidity}}%
-  Rainfall: {{rainfall}} mm
-
-  Respond with the activity level and reasoning in the following JSON format:
-  { "activityLevel": "<low|medium|high>", "reasoning": "explanation" }`,
+  Bird Detection Frequency Data (last 24 hours):
+  {{#each detectionFrequency}}
+  - Time: {{time}}, Detections: {{detections}}
+  {{/each}}
+  `,
 });
 
 const predictBirdActivityFlow = ai.defineFlow(
