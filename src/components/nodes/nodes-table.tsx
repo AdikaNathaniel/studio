@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -43,6 +44,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { useAuth } from '@/context/auth-context';
 
 const AddNodeSchema = z.object({
   x: z.coerce.number().min(0, "X coordinate cannot be negative."),
@@ -51,12 +53,15 @@ const AddNodeSchema = z.object({
 
 export default function NodesTable() {
   const { toast } = useToast();
+  const { role } = useAuth();
   const [nodes, setNodes] = useState<Node[]>(mockNodes);
   const [selectedNode, setSelectedNode] = useState<Node | null>(nodes.length > 0 ? nodes[0] : null);
   const [isAddNodeDialogOpen, setIsAddNodeDialogOpen] = useState(false);
   
   const [gridClasses, setGridClasses] = useState('grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8');
   const [customColsInput, setCustomColsInput] = useState(8);
+
+  const canPerformActions = role === 'admin' || role === 'operator';
 
   const form = useForm<z.infer<typeof AddNodeSchema>>({
     resolver: zodResolver(AddNodeSchema),
@@ -192,10 +197,12 @@ export default function NodesTable() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button size="sm" onClick={() => setIsAddNodeDialogOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Node
-            </Button>
+            {canPerformActions && (
+              <Button size="sm" onClick={() => setIsAddNodeDialogOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Node
+              </Button>
+            )}
           </div>
         </div>
         <div className={cn("grid gap-4", gridClasses)}>
@@ -265,7 +272,7 @@ export default function NodesTable() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Node Details</CardTitle>
-            <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)} disabled={selectedNode.status === 'inactive'}>
+            <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)} disabled={selectedNode.status === 'inactive' || !canPerformActions}>
               <Wifi className="mr-2 h-4 w-4" />
               Ping
             </Button>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useActionState } from 'react';
@@ -8,11 +9,15 @@ import { Button } from '@/components/ui/button';
 import { AlertCircle, Loader2, Feather } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import BirdDetectionFrequencyChart from '../activity/bird-detection-frequency-chart';
+import { useAuth } from '@/context/auth-context';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+  const { role } = useAuth();
+  const isViewOnly = role === 'view-only';
+
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" className="w-full" disabled={pending || isViewOnly}>
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Feather className="mr-2 h-4 w-4" />}
       Predict Activity
     </Button>

@@ -24,8 +24,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useAuth, UserRole } from "@/context/auth-context";
 
 export default function ProfilePage() {
+  const { role, setRole } = useAuth();
+  const isViewOnly = role === 'view-only';
+  const isAdmin = role === 'admin';
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -44,9 +49,11 @@ export default function ProfilePage() {
           </Avatar>
           <div className="flex-grow">
             <h2 className="text-2xl font-bold">Jane Doe</h2>
-            <p className="text-muted-foreground">Farm Manager</p>
+            <p className="text-muted-foreground">
+              {role.charAt(0).toUpperCase() + role.slice(1)}
+            </p>
           </div>
-          <Button variant="outline" size="icon">
+          <Button variant="outline" size="icon" disabled={isViewOnly}>
             <Pencil className="h-4 w-4" />
             <span className="sr-only">Edit Profile</span>
           </Button>
@@ -66,21 +73,21 @@ export default function ProfilePage() {
                   <User className="h-5 w-5 text-muted-foreground" />
                   <span className="font-medium">Jane Doe</span>
                 </div>
-                <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Mail className="h-5 w-5 text-muted-foreground" />
                   <span className="font-medium">jane.doe@example.com</span>
                 </div>
-                 <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
+                 <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Phone className="h-5 w-5 text-muted-foreground" />
                   <span className="font-medium">+1 (555) 123-4567</span>
                 </div>
-                 <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
+                 <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
               </div>
             </CardContent>
           </Card>
@@ -115,11 +122,11 @@ export default function ProfilePage() {
                 <CardTitle>Account Actions</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col sm:flex-row gap-4">
-                <Button>
+                <Button disabled={isViewOnly}>
                     <KeyRound className="mr-2"/>
                     Change Password
                 </Button>
-                <Button variant="destructive">
+                <Button variant="destructive" disabled={isViewOnly}>
                     <LogOut className="mr-2"/>
                     Log Out of All Devices
                 </Button>
@@ -137,7 +144,11 @@ export default function ProfilePage() {
                 <CardContent className="space-y-6">
                     <div className="grid gap-2">
                         <Label htmlFor="role">Role</Label>
-                        <Select defaultValue="admin">
+                        <Select 
+                            value={role} 
+                            onValueChange={(value) => setRole(value as UserRole)}
+                            disabled={!isAdmin}
+                        >
                             <SelectTrigger id="role">
                                 <SelectValue placeholder="Select a role" />
                             </SelectTrigger>
@@ -155,7 +166,7 @@ export default function ProfilePage() {
                                 For high-severity alerts only.
                             </span>
                         </Label>
-                        <Switch id="sms-alerts" defaultChecked />
+                        <Switch id="sms-alerts" defaultChecked disabled={isViewOnly}/>
                     </div>
                 </CardContent>
             </Card>
@@ -166,6 +177,7 @@ export default function ProfilePage() {
                     <CardTitle>Preferences</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                  <fieldset disabled={isViewOnly}>
                     <div className="grid gap-2">
                         <Label htmlFor="language">
                             <Globe className="inline-block mr-2 h-4 w-4"/>
@@ -202,6 +214,7 @@ export default function ProfilePage() {
                             </div>
                         </RadioGroup>
                     </div>
+                  </fieldset>
                 </CardContent>
             </Card>
 
