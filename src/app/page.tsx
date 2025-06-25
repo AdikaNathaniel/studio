@@ -18,7 +18,7 @@ function StatCard({ href, title, value, icon: Icon, details, colorClass, gradien
       </CardHeader>
       <CardContent>
         <div className="text-3xl font-bold">{value}</div>
-        {details && <div className="text-sm text-primary-foreground/80">{details}</div>}
+        {details && <div className="text-base text-primary-foreground/90">{details}</div>}
       </CardContent>
     </Card>
   );
@@ -73,9 +73,9 @@ export default function DashboardPage() {
             icon={Wifi} 
             details={
                 <div className="flex items-center gap-4 mt-2">
-                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-green-400"></span>{okNodesCount}</div>
-                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-yellow-400"></span>{warningNodesCount}</div>
-                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-400"></span>{errorNodesCount}</div>
+                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-green-600"></span>{okNodesCount}</div>
+                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-yellow-500"></span>{warningNodesCount}</div>
+                    <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-600"></span>{errorNodesCount}</div>
                 </div>
             }
             colorClass="bg-primary"
@@ -93,7 +93,7 @@ export default function DashboardPage() {
             icon={HeartPulse} 
             details={
                 <div className="flex items-center gap-1.5 mt-2">
-                    <span className="h-2 w-2 rounded-full bg-green-400"></span>
+                    <span className="h-2 w-2 rounded-full bg-green-600"></span>
                     <span>OK</span>
                 </div>
             }
