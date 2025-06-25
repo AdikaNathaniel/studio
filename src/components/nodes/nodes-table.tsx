@@ -107,7 +107,7 @@ export default function NodesTable() {
   
   const getNodeHealthColor = (node: Node): string => {
     if (node.status === 'inactive') {
-      return 'border-muted-foreground/50 bg-transparent hover:bg-accent text-foreground';
+      return 'bg-red-600 text-destructive-foreground hover:bg-red-600/90 border-transparent';
     }
     switch (node.health) {
       case 'ok':
@@ -135,16 +135,15 @@ export default function NodesTable() {
   };
 
   const getStatusBadge = (status: Node['status']) => {
-    return (
-      <Badge className={cn(
-        "capitalize",
-        status === 'active' 
-          ? 'bg-green-500/20 text-green-400 border-green-500/40' 
-          : 'bg-muted-foreground/30 text-muted-foreground border-muted-foreground/40'
-      )}>
-        {status}
-      </Badge>
-    );
+    if (status === 'active') {
+        return (
+            <Badge className={cn("capitalize", "bg-green-500/20 text-green-400 border-green-500/40")}>
+                {status}
+            </Badge>
+        );
+    } else {
+        return <Badge variant="destructive" className="capitalize">{status}</Badge>;
+    }
   };
   
   const handleSetCustomGrid = () => {
@@ -297,7 +296,7 @@ export default function NodesTable() {
               </div>
                <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Health</span>
-                {getHealthBadge(selectedNode.health)}
+                {selectedNode.status === 'inactive' ? <Badge variant="secondary">N/A</Badge> : getHealthBadge(selectedNode.health)}
               </div>
             </div>
           </CardContent>
@@ -335,7 +334,7 @@ export default function NodesTable() {
                 >
                   <TableCell className="font-medium">{node.id}</TableCell>
                   <TableCell>{getStatusBadge(node.status)}</TableCell>
-                  <TableCell>{getHealthBadge(node.health)}</TableCell>
+                  <TableCell>{node.status === 'inactive' ? <Badge variant="secondary">N/A</Badge> : getHealthBadge(node.health)}</TableCell>
                   <TableCell>{node.battery}%</TableCell>
                   <TableCell>{formatDistanceToNow(new Date(node.lastPing), { addSuffix: true })}</TableCell>
                 </TableRow>
