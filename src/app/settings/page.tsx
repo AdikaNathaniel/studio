@@ -1,7 +1,7 @@
-
 'use client';
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -117,9 +117,11 @@ export default function SettingsPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Location</span>
-                <Button variant="link" className="p-0 h-auto">
-                  <MapPin className="mr-2 h-4 w-4" />
-                  View on Map
+                <Button asChild variant="link" className="p-0 h-auto">
+                  <Link href="https://www.google.com/maps/search/?api=1&query=36.7783,-119.4179" target="_blank" rel="noopener noreferrer">
+                    <MapPin className="mr-2 h-4 w-4" />
+                    View on Map
+                  </Link>
                 </Button>
               </div>
             </CardContent>
