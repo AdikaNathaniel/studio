@@ -31,3 +31,47 @@ export const mockLogs: Log[] = [
     { id: 'L006', timestamp: subHours(now, 7).toISOString(), nodeId: 'FS-N003', eventType: 'connection', details: 'Node re-established connection.' },
     { id: 'L007', timestamp: subDays(now, 2).toISOString(), nodeId: 'FS-N005', eventType: 'disconnection', details: 'Node offline. Battery depleted.' },
 ];
+
+export const mockDetectionFrequency = [
+  { time: '00:00', detections: 5 },
+  { time: '02:00', detections: 8 },
+  { time: '04:00', detections: 15 },
+  { time: '06:00', detections: 40 },
+  { time: '08:00', detections: 60 },
+  { time: '10:00', detections: 45 },
+  { time: '12:00', detections: 30 },
+  { time: '14:00', detections: 35 },
+  { time: '16:00', detections: 55 },
+  { time: '18:00', detections: 70 },
+  { time: '20:00', detections: 25 },
+  { time: '22:00', detections: 10 },
+];
+
+export const mockNodeActivations = [
+  { time: '00:00', 'FS-N001': 2, 'FS-N002': 1, 'FS-N004': 3, 'FS-N006': 1 },
+  { time: '04:00', 'FS-N001': 5, 'FS-N002': 4, 'FS-N004': 6, 'FS-N006': 3 },
+  { time: '08:00', 'FS-N001': 15, 'FS-N002': 10, 'FS-N004': 20, 'FS-N006': 8 },
+  { time: '12:00', 'FS-N001': 10, 'FS-N002': 8, 'FS-N004': 12, 'FS-N006': 5 },
+  { time: '16:00', 'FS-N001': 18, 'FS-N002': 14, 'FS-N004': 25, 'FS-N006': 12 },
+  { time: '20:00', 'FS-N001': 8, 'FS-N002': 5, 'FS-N004': 10, 'FS-N006': 4 },
+];
+
+export const mockDeterrentResponses = [
+  { day: 'Mon', speaker: 45, servo: 60 },
+  { day: 'Tue', speaker: 50, servo: 65 },
+  { day: 'Wed', speaker: 55, servo: 70 },
+  { day: 'Thu', speaker: 48, servo: 62 },
+  { day: 'Fri', speaker: 60, servo: 80 },
+  { day: 'Sat', speaker: 70, servo: 90 },
+  { day: 'Sun', speaker: 65, servo: 85 },
+];
+
+export const mockFalseAlertRate = [
+    { date: '2025-06-19', rate: 15 },
+    { date: '2025-06-20', rate: 14 },
+    { date: '2025-06-21', rate: 12 },
+    { date: '2025-06-22', rate: 10 },
+    { date: '2025-06-23', rate: 11 },
+    { date: '2025-06-24', rate: 9 },
+    { date: '2025-06-25', rate: 7 },
+];

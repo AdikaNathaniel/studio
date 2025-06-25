@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText } from 'lucide-react';
+import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import {
@@ -22,6 +22,7 @@ import {
 
 const navItems = [
   { href: '/', icon: LayoutGrid, label: 'Dashboard' },
+  { href: '/activity', icon: LineChart, label: 'Activity' },
   { href: '/nodes', icon: Share2, label: 'Nodes' },
   { href: '/alerts', icon: ShieldAlert, label: 'Alerts' },
   { href: '/logs', icon: FileText, label: 'Logs' },
