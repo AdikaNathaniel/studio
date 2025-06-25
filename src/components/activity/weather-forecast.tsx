@@ -5,7 +5,7 @@ import { useFormStatus } from 'react-dom';
 import { getWeatherForecastAction } from '@/lib/actions';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, Loader2, SunCloud } from 'lucide-react';
+import { AlertCircle, Loader2, CloudSun } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import WeatherChart from './weather-chart';
 import { useAuth } from '@/context/auth-context';
@@ -18,7 +18,7 @@ function SubmitButton() {
 
   return (
     <Button type="submit" className="w-full" disabled={pending || isViewOnly}>
-      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <SunCloud className="mr-2 h-4 w-4" />}
+      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CloudSun className="mr-2 h-4 w-4" />}
       Get 7-Day Forecast
     </Button>
   );
@@ -45,7 +45,7 @@ export default function WeatherForecast() {
              ) : (
                 <div className="flex h-full items-center justify-center rounded-lg border border-dashed">
                     <div className="text-center text-muted-foreground">
-                        <SunCloud className="mx-auto h-12 w-12" />
+                        <CloudSun className="mx-auto h-12 w-12" />
                         <p className="mt-2">Your weather chart will appear here.</p>
                     </div>
                 </div>
@@ -63,7 +63,7 @@ export default function WeatherForecast() {
           )}
           {state?.result?.summary && (
             <Alert>
-              <SunCloud className="h-4 w-4" />
+              <CloudSun className="h-4 w-4" />
               <AlertTitle className="capitalize">Weekly Weather Outlook</AlertTitle>
               <AlertDescription>{state.result.summary}</AlertDescription>
             </Alert>
