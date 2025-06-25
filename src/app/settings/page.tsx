@@ -1,5 +1,7 @@
+
 'use client';
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -27,10 +29,34 @@ import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/context/auth-context";
 import type { UserRole } from "@/lib/types";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
   const { user, role, setRole, logout } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [isEditingFarmInfo, setIsEditingFarmInfo] = useState(false);
+  const [farmInfo, setFarmInfo] = useState({
+    name: 'Green Valley Farms',
+    size: '120 Hectares',
+    latitude: '36.7783',
+    longitude: '-119.4179',
+  });
+
+  const handleFarmInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFarmInfo(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSaveFarmInfo = () => {
+    setIsEditingFarmInfo(false);
+    toast({
+        title: "Farm Information Saved",
+        description: "Your farm details have been updated.",
+    });
+  };
 
   const isViewOnly = role === 'view-only';
   const isAdmin = role === 'admin';
@@ -103,27 +129,61 @@ export default function SettingsPage() {
 
           {/* Farm Info */}
           <Card>
-            <CardHeader>
-              <CardTitle>Farm Information</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Farm Information</CardTitle>
+                <Button variant="outline" size="sm" onClick={() => {
+                    if (isEditingFarmInfo) {
+                    handleSaveFarmInfo();
+                    } else {
+                    setIsEditingFarmInfo(true);
+                    }
+                }} disabled={isViewOnly}>
+                    {isEditingFarmInfo ? 'Save' : 'Edit'}
+                </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Farm Name</span>
-                <span className="font-medium">Green Valley Farms</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Farm Size</span>
-                <span className="font-medium">120 Hectares</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Location</span>
-                <Button asChild variant="link" className="p-0 h-auto">
-                  <Link href="https://www.google.com/maps/search/?api=1&query=36.7783,-119.4179" target="_blank" rel="noopener noreferrer">
-                    <MapPin className="mr-2 h-4 w-4" />
-                    View on Map
-                  </Link>
-                </Button>
-              </div>
+              {isEditingFarmInfo ? (
+                <>
+                  <div className="grid gap-2">
+                    <Label htmlFor="farmName">Farm Name</Label>
+                    <Input id="farmName" name="name" value={farmInfo.name} onChange={handleFarmInfoChange} disabled={isViewOnly} />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="farmSize">Farm Size</Label>
+                    <Input id="farmSize" name="size" value={farmInfo.size} onChange={handleFarmInfoChange} disabled={isViewOnly} />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid gap-2">
+                        <Label htmlFor="latitude">Latitude</Label>
+                        <Input id="latitude" name="latitude" value={farmInfo.latitude} onChange={handleFarmInfoChange} placeholder="e.g. 36.7783" disabled={isViewOnly} />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="longitude">Longitude</Label>
+                        <Input id="longitude" name="longitude" value={farmInfo.longitude} onChange={handleFarmInfoChange} placeholder="e.g. -119.4179" disabled={isViewOnly} />
+                      </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Farm Name</span>
+                    <span className="font-medium">{farmInfo.name}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Farm Size</span>
+                    <span className="font-medium">{farmInfo.size}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Location</span>
+                    <Button asChild variant="link" className="p-0 h-auto">
+                      <Link href={`https://www.google.com/maps/search/?api=1&query=${farmInfo.latitude},${farmInfo.longitude}`} target="_blank" rel="noopener noreferrer">
+                        <MapPin className="mr-2 h-4 w-4" />
+                        View on Map
+                      </Link>
+                    </Button>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
            
