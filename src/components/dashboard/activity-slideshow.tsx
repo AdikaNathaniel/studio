@@ -6,14 +6,10 @@ import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import BirdDetectionFrequencyChart from '@/components/activity/bird-detection-frequency-chart';
 import NodeActivationChart from '@/components/activity/node-activation-chart';
-import DeterrentResponseChart from '@/components/activity/deterrent-response-chart';
-import FalseAlertRateChart from '@/components/activity/false-alert-rate-chart';
 
 const chartComponents = [
   { title: 'Bird Detection Frequency', description: 'Detections per hour over the last 24 hours.', component: <BirdDetectionFrequencyChart /> },
   { title: 'Node Activation Count', description: 'Activations per node in the last 24 hours.', component: <NodeActivationChart /> },
-  { title: 'Deterrent Response Log', description: 'System responses over the last 7 days.', component: <DeterrentResponseChart /> },
-  { title: 'False Alert Rate', description: 'System accuracy over the last 7 days.', component: <FalseAlertRateChart /> },
 ];
 
 export default function ActivitySlideshow() {
