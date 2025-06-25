@@ -1,7 +1,7 @@
 import type { Node, Alert, Log } from './types';
 import { subDays, subHours, subMinutes } from 'date-fns';
 
-const now = new Date();
+const now = new Date('2025-06-25T12:00:00.000Z');
 
 export const mockNodes: Node[] = [
   { id: 'FS-N001', location: { x: 10, y: 25 }, status: 'active', lastPing: subMinutes(now, 5).toISOString(), battery: 95, health: 'ok' },
