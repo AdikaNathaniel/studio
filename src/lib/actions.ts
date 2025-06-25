@@ -1,6 +1,7 @@
 'use server';
 
-import { getWeatherSummary, WeatherSummaryOutput } from '@/ai/flows/weather-summary-flow';
+import { getWeatherSummary } from '@/ai/flows/weather-summary-flow';
+import type { WeatherSummaryOutput } from '@/ai/types';
 
 type State = {
   message?: string | null;
