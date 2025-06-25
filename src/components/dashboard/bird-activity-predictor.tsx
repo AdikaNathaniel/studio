@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import React, { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { predictBirdActivityAction } from '@/lib/actions';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ function SubmitButton() {
 
 export default function BirdActivityPredictor() {
   const initialState = { message: null, result: null };
-  const [state, dispatch] = useFormState(predictBirdActivityAction, initialState);
+  const [state, dispatch] = useActionState(predictBirdActivityAction, initialState);
 
   return (
     <Card className="flex flex-col h-full">
