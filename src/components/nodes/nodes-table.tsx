@@ -1,20 +1,86 @@
+
 'use client';
 
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { mockNodes } from "@/lib/mock-data";
 import type { Node } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
-import { Wifi } from "lucide-react";
+import { Wifi, Plus, LayoutGrid } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+
+const AddNodeSchema = z.object({
+  id: z.string()
+    .min(1, "ID is required")
+    .regex(/^FS-N\d{3}$/, "ID must follow the format FS-NXXX (e.g., FS-N010)"),
+  x: z.coerce.number().min(0, "X coordinate cannot be negative."),
+  y: z.coerce.number().min(0, "Y coordinate cannot be negative."),
+});
 
 export default function NodesTable() {
   const { toast } = useToast();
-  const [selectedNode, setSelectedNode] = useState<Node | null>(mockNodes.length > 0 ? mockNodes[0] : null);
+  const [nodes, setNodes] = useState<Node[]>(mockNodes);
+  const [selectedNode, setSelectedNode] = useState<Node | null>(nodes.length > 0 ? nodes[0] : null);
+  const [isAddNodeDialogOpen, setIsAddNodeDialogOpen] = useState(false);
+  
+  const [gridClasses, setGridClasses] = useState('grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8');
+  const [customColsInput, setCustomColsInput] = useState(8);
+
+  const form = useForm<z.infer<typeof AddNodeSchema>>({
+    resolver: zodResolver(AddNodeSchema),
+    defaultValues: { id: '', x: 0, y: 0 },
+  });
+
+  const onAddNodeSubmit = (data: z.infer<typeof AddNodeSchema>) => {
+    const newNode: Node = {
+      id: data.id,
+      location: { x: data.x, y: data.y },
+      status: 'active',
+      lastPing: new Date().toISOString(),
+      battery: 100,
+      health: 'ok',
+    };
+    setNodes(prev => [...prev, newNode]);
+    toast({ title: "Node Added", description: `Node ${newNode.id} has been added.` });
+    setIsAddNodeDialogOpen(false);
+    form.reset();
+  };
 
   const handlePing = (nodeId: string) => {
     toast({
@@ -71,15 +137,65 @@ export default function NodesTable() {
       </Badge>
     );
   };
+  
+  const handleSetCustomGrid = () => {
+    if (customColsInput > 0 && customColsInput <= 12) {
+      setGridClasses(`grid-cols-${customColsInput}`);
+    } else {
+      toast({ variant: 'destructive', title: 'Invalid number', description: 'Please enter a number between 1 and 12.' });
+    }
+  };
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight mb-4 flex justify-between items-center">
-          <span>Node Status Grid</span>
-        </h2>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-          {mockNodes.map((node) => (
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-2xl font-bold tracking-tight">
+            Node Status Grid
+          </h2>
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <LayoutGrid className="mr-2 h-4 w-4" />
+                  Grid Layout
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Grid Columns</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setGridClasses('grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8')}>Responsive</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setGridClasses('grid-cols-3')}>3 Columns</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setGridClasses('grid-cols-4')}>4 Columns</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setGridClasses('grid-cols-5')}>5 Columns</DropdownMenuItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>Custom</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="p-2">
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="custom-cols">Columns (1-12)</Label>
+                      <Input 
+                        id="custom-cols" 
+                        type="number" 
+                        min="1" max="12"
+                        value={customColsInput} 
+                        onChange={(e) => setCustomColsInput(Number(e.target.value))} 
+                        className="w-24"
+                      />
+                      <Button size="sm" onClick={handleSetCustomGrid}>Set</Button>
+                    </div>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button size="sm" onClick={() => setIsAddNodeDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Node
+            </Button>
+          </div>
+        </div>
+        <div className={cn("grid gap-4", gridClasses)}>
+          {nodes.map((node) => (
             <Button
               key={node.id}
               variant="secondary"
@@ -95,6 +211,64 @@ export default function NodesTable() {
           ))}
         </div>
       </div>
+
+      <Dialog open={isAddNodeDialogOpen} onOpenChange={setIsAddNodeDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add a New Node</DialogTitle>
+            <DialogDescription>
+              Enter the details for the new node. It will be added to your farm network.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onAddNodeSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Node ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., FS-N010" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="x"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location X</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 150" {...field} />
+                    </FormControl>
+                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="y"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location Y</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 120" {...field} />
+                    </FormControl>
+                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit">Add Node</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
 
       {selectedNode ? (
         <Card>
@@ -152,7 +326,7 @@ export default function NodesTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockNodes.map((node) => (
+              {nodes.map((node) => (
                 <TableRow 
                   key={node.id} 
                   onClick={() => setSelectedNode(node)} 
