@@ -24,13 +24,21 @@ export default function LogsTable() {
 
   const filteredLogs = useMemo(() => {
     return mockLogs.filter((log) => {
-      const logDate = new Date(log.timestamp);
       const isNodeMatch = nodeFilter === 'all' || !log.nodeId || log.nodeId === nodeFilter;
       const isEventTypeMatch = eventTypeFilter === 'all' || log.eventType === eventTypeFilter;
-      const isDateMatch = !dateFilter || (dateFilter.from && !dateFilter.to) ? 
-        format(logDate, 'yyyy-MM-dd') === format(dateFilter.from, 'yyyy-MM-dd') :
-        (dateFilter.from && dateFilter.to ? isWithinInterval(logDate, { start: dateFilter.from, end: dateFilter.to }) : true);
-        
+
+      let isDateMatch = true;
+      if (dateFilter?.from) {
+        const logDate = new Date(log.timestamp);
+        if (dateFilter.to) {
+          // Date range
+          isDateMatch = isWithinInterval(logDate, { start: dateFilter.from, end: dateFilter.to });
+        } else {
+          // Single date
+          isDateMatch = format(logDate, 'yyyy-MM-dd') === format(dateFilter.from, 'yyyy-MM-dd');
+        }
+      }
+      
       return isNodeMatch && isEventTypeMatch && isDateMatch;
     });
   }, [nodeFilter, eventTypeFilter, dateFilter]);
