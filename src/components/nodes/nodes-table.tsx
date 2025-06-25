@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -46,9 +45,6 @@ import {
 } from '@/components/ui/form';
 
 const AddNodeSchema = z.object({
-  id: z.string()
-    .min(1, "ID is required")
-    .regex(/^FS-N\d{3}$/, "ID must follow the format FS-NXXX (e.g., FS-N010)"),
   x: z.coerce.number().min(0, "X coordinate cannot be negative."),
   y: z.coerce.number().min(0, "Y coordinate cannot be negative."),
 });
@@ -64,12 +60,20 @@ export default function NodesTable() {
 
   const form = useForm<z.infer<typeof AddNodeSchema>>({
     resolver: zodResolver(AddNodeSchema),
-    defaultValues: { id: '', x: 0, y: 0 },
+    defaultValues: { x: 0, y: 0 },
   });
 
   const onAddNodeSubmit = (data: z.infer<typeof AddNodeSchema>) => {
+    const highestId = nodes.reduce((max, node) => {
+        const idNum = parseInt(node.id.replace('FS-N', ''), 10);
+        return idNum > max ? idNum : max;
+    }, 0);
+
+    const newIdNumber = highestId + 1;
+    const newNodeId = `FS-N${String(newIdNumber).padStart(3, '0')}`;
+
     const newNode: Node = {
-      id: data.id,
+      id: newNodeId,
       location: { x: data.x, y: data.y },
       status: 'active',
       lastPing: new Date().toISOString(),
@@ -217,24 +221,11 @@ export default function NodesTable() {
           <DialogHeader>
             <DialogTitle>Add a New Node</DialogTitle>
             <DialogDescription>
-              Enter the details for the new node. It will be added to your farm network.
+              Enter the location for the new node. An ID will be assigned automatically.
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onAddNodeSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Node ID</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., FS-N010" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <FormField
                 control={form.control}
                 name="x"
