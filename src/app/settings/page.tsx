@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,12 +25,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useAuth, UserRole } from "@/context/auth-context";
+import { useAuth } from "@/context/auth-context";
+import type { UserRole } from "@/lib/types";
 
-export default function ProfilePage() {
-  const { role, setRole } = useAuth();
+export default function SettingsPage() {
+  const { user, role, setRole, logout } = useAuth();
+  const router = useRouter();
+
   const isViewOnly = role === 'view-only';
   const isAdmin = role === 'admin';
+
+  const handleLogout = () => {
+    logout();
+    router.push('/signin');
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -48,7 +57,7 @@ export default function ProfilePage() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-grow">
-            <h2 className="text-2xl font-bold">Jane Doe</h2>
+            <h2 className="text-2xl font-bold">{user?.name || 'Anonymous User'}</h2>
             <p className="text-muted-foreground">
               {role.charAt(0).toUpperCase() + role.slice(1)}
             </p>
@@ -71,14 +80,14 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <User className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">Jane Doe</span>
+                  <span className="font-medium">{user?.name || 'N/A'}</span>
                 </div>
                 <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Mail className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">jane.doe@example.com</span>
+                  <span className="font-medium">{user?.email || 'N/A'}</span>
                 </div>
                  <Button variant="ghost" size="icon" disabled={isViewOnly}><Pencil className="h-4 w-4" /></Button>
               </div>
@@ -126,9 +135,9 @@ export default function ProfilePage() {
                     <KeyRound className="mr-2"/>
                     Change Password
                 </Button>
-                <Button variant="destructive" disabled={isViewOnly}>
+                <Button variant="destructive" onClick={handleLogout}>
                     <LogOut className="mr-2"/>
-                    Log Out of All Devices
+                    Log Out
                 </Button>
             </CardContent>
           </Card>
@@ -143,7 +152,7 @@ export default function ProfilePage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="grid gap-2">
-                        <Label htmlFor="role">Role</Label>
+                        <Label htmlFor="role">Role (For Demo)</Label>
                         <Select 
                             value={role} 
                             onValueChange={(value) => setRole(value as UserRole)}
@@ -158,6 +167,7 @@ export default function ProfilePage() {
                                 <SelectItem value="view-only">View-only</SelectItem>
                             </SelectContent>
                         </Select>
+                         <p className="text-xs text-muted-foreground">Admins can change roles to test permissions.</p>
                     </div>
                     <div className="flex items-center justify-between space-x-2 rounded-lg border p-4">
                         <Label htmlFor="sms-alerts" className="flex flex-col space-y-1">

@@ -1,11 +1,11 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart } from 'lucide-react';
+import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   SidebarProvider,
@@ -149,7 +149,7 @@ function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname === item.href || (pathname === '/' && item.href === '/')}
                 tooltip={{
                   children: item.label,
                   side: 'right',
@@ -225,6 +225,48 @@ function BottomNavBar() {
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const isAuthPage = pathname === '/signin' || pathname === '/signup';
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+    if (!user && !isAuthPage) {
+      router.replace(`/signin?redirect=${pathname}`);
+    }
+    if (user && isAuthPage) {
+      router.replace('/');
+    }
+  }, [user, loading, router, pathname, isAuthPage]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  if (isAuthPage) {
+    return (
+        <main className="flex min-h-screen flex-col items-center justify-center p-4">
+            {children}
+        </main>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    )
+  }
+
   return (
     <SidebarProvider>
       <AppSidebar />
