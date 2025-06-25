@@ -24,16 +24,14 @@ import {
 } from 'lucide-react';
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/context/auth-context";
-import type { UserRole } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
-  const { user, role, setRole, logout } = useAuth();
+  const { user, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -78,9 +76,6 @@ export default function SettingsPage() {
     });
   };
 
-  const isViewOnly = role === 'view-only';
-  const isAdmin = role === 'admin';
-
   const handleLogout = () => {
     logout();
     router.push('/signin');
@@ -105,10 +100,10 @@ export default function SettingsPage() {
           <div className="flex-grow">
             <h2 className="text-2xl font-bold">{personalInfo.name}</h2>
             <p className="text-muted-foreground">
-              {role.charAt(0).toUpperCase() + role.slice(1)}
+              {user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : ''}
             </p>
           </div>
-          <Button variant="outline" size="icon" disabled={isViewOnly}>
+          <Button variant="outline" size="icon">
             <Pencil className="h-4 w-4" />
             <span className="sr-only">Edit Profile Picture</span>
           </Button>
@@ -127,7 +122,7 @@ export default function SettingsPage() {
                     } else {
                       setIsEditingPersonalInfo(true);
                     }
-                }} disabled={isViewOnly}>
+                }}>
                     {isEditingPersonalInfo ? 'Save' : 'Edit'}
                 </Button>
             </CardHeader>
@@ -136,15 +131,15 @@ export default function SettingsPage() {
                 <>
                   <div className="grid gap-2">
                     <Label htmlFor="userName">Full Name</Label>
-                    <Input id="userName" name="name" value={personalInfo.name} onChange={handlePersonalInfoChange} disabled={isViewOnly} />
+                    <Input id="userName" name="name" value={personalInfo.name} onChange={handlePersonalInfoChange} />
                   </div>
                    <div className="grid gap-2">
                     <Label htmlFor="userEmail">Email</Label>
-                    <Input id="userEmail" name="email" type="email" value={personalInfo.email} onChange={handlePersonalInfoChange} disabled={isViewOnly} />
+                    <Input id="userEmail" name="email" type="email" value={personalInfo.email} onChange={handlePersonalInfoChange} />
                   </div>
                    <div className="grid gap-2">
                     <Label htmlFor="userPhone">Phone</Label>
-                    <Input id="userPhone" name="phone" type="tel" value={personalInfo.phone} onChange={handlePersonalInfoChange} disabled={isViewOnly} />
+                    <Input id="userPhone" name="phone" type="tel" value={personalInfo.phone} onChange={handlePersonalInfoChange} />
                   </div>
                 </>
               ) : (
@@ -176,7 +171,7 @@ export default function SettingsPage() {
                     } else {
                     setIsEditingFarmInfo(true);
                     }
-                }} disabled={isViewOnly}>
+                }}>
                     {isEditingFarmInfo ? 'Save' : 'Edit'}
                 </Button>
             </CardHeader>
@@ -185,20 +180,20 @@ export default function SettingsPage() {
                 <>
                   <div className="grid gap-2">
                     <Label htmlFor="farmName">Farm Name</Label>
-                    <Input id="farmName" name="name" value={farmInfo.name} onChange={handleFarmInfoChange} disabled={isViewOnly} />
+                    <Input id="farmName" name="name" value={farmInfo.name} onChange={handleFarmInfoChange} />
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="farmSize">Farm Size</Label>
-                    <Input id="farmSize" name="size" value={farmInfo.size} onChange={handleFarmInfoChange} disabled={isViewOnly} />
+                    <Input id="farmSize" name="size" value={farmInfo.size} onChange={handleFarmInfoChange} />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="grid gap-2">
                         <Label htmlFor="latitude">Latitude</Label>
-                        <Input id="latitude" name="latitude" value={farmInfo.latitude} onChange={handleFarmInfoChange} placeholder="e.g. 36.7783" disabled={isViewOnly} />
+                        <Input id="latitude" name="latitude" value={farmInfo.latitude} onChange={handleFarmInfoChange} placeholder="e.g. 36.7783" />
                       </div>
                       <div className="grid gap-2">
                         <Label htmlFor="longitude">Longitude</Label>
-                        <Input id="longitude" name="longitude" value={farmInfo.longitude} onChange={handleFarmInfoChange} placeholder="e.g. -119.4179" disabled={isViewOnly} />
+                        <Input id="longitude" name="longitude" value={farmInfo.longitude} onChange={handleFarmInfoChange} placeholder="e.g. -119.4179" />
                       </div>
                   </div>
                 </>
@@ -232,7 +227,7 @@ export default function SettingsPage() {
                 <CardTitle>Account Actions</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col sm:flex-row gap-4">
-                <Button disabled={isViewOnly}>
+                <Button>
                     <KeyRound className="mr-2"/>
                     Change Password
                 </Button>
@@ -246,86 +241,48 @@ export default function SettingsPage() {
         </div>
 
         <div className="space-y-8">
-            {/* Access Level */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Access & Permissions</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="role">Role (For Demo)</Label>
-                        <Select 
-                            value={role} 
-                            onValueChange={(value) => setRole(value as UserRole)}
-                            disabled={!isAdmin}
-                        >
-                            <SelectTrigger id="role">
-                                <SelectValue placeholder="Select a role" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="admin">Admin</SelectItem>
-                                <SelectItem value="operator">Operator</SelectItem>
-                                <SelectItem value="view-only">View-only</SelectItem>
-                            </SelectContent>
-                        </Select>
-                         <p className="text-xs text-muted-foreground">Admins can change roles to test permissions.</p>
-                    </div>
-                    <div className="flex items-center justify-between space-x-2 rounded-lg border p-4">
-                        <Label htmlFor="sms-alerts" className="flex flex-col space-y-1">
-                            <span>Receive Critical SMS</span>
-                            <span className="font-normal leading-snug text-muted-foreground text-xs">
-                                For high-severity alerts only.
-                            </span>
-                        </Label>
-                        <Switch id="sms-alerts" defaultChecked disabled={isViewOnly}/>
-                    </div>
-                </CardContent>
-            </Card>
-
             {/* Preferences */}
             <Card>
                 <CardHeader>
                     <CardTitle>Preferences</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <fieldset disabled={isViewOnly}>
+                  <div className="grid gap-2">
+                      <Label htmlFor="language">
+                          <Globe className="inline-block mr-2 h-4 w-4"/>
+                          Language
+                      </Label>
+                      <Select defaultValue="en-us">
+                          <SelectTrigger id="language">
+                              <SelectValue placeholder="Select language" />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="en-us">English (US)</SelectItem>
+                              <SelectItem value="es-es">Español</SelectItem>
+                              <SelectItem value="fr-fr">Français</SelectItem>
+                          </SelectContent>
+                      </Select>
+                  </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="language">
-                            <Globe className="inline-block mr-2 h-4 w-4"/>
-                            Language
-                        </Label>
-                        <Select defaultValue="en-us">
-                            <SelectTrigger id="language">
-                                <SelectValue placeholder="Select language" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="en-us">English (US)</SelectItem>
-                                <SelectItem value="es-es">Español</SelectItem>
-                                <SelectItem value="fr-fr">Français</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                     <div className="grid gap-2">
-                        <Label>
-                            <Ruler className="inline-block mr-2 h-4 w-4"/>
-                            Measurement Units
-                        </Label>
-                        <RadioGroup defaultValue="metric" className="flex gap-4">
+                      <Label>
+                          <Ruler className="inline-block mr-2 h-4 w-4"/>
+                          Measurement Units
+                      </Label>
+                      <RadioGroup defaultValue="metric" className="flex gap-4">
+                          <div>
+                              <RadioGroupItem value="metric" id="metric" className="peer sr-only" />
+                              <Label htmlFor="metric" className="flex items-center justify-center cursor-pointer rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                                  Metric
+                              </Label>
+                          </div>
                             <div>
-                                <RadioGroupItem value="metric" id="metric" className="peer sr-only" />
-                                <Label htmlFor="metric" className="flex items-center justify-center cursor-pointer rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                                    Metric
-                                </Label>
-                            </div>
-                             <div>
-                                <RadioGroupItem value="imperial" id="imperial" className="peer sr-only" />
-                                <Label htmlFor="imperial" className="flex items-center justify-center cursor-pointer rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                                    Imperial
-                                </Label>
-                            </div>
-                        </RadioGroup>
-                    </div>
-                  </fieldset>
+                              <RadioGroupItem value="imperial" id="imperial" className="peer sr-only" />
+                              <Label htmlFor="imperial" className="flex items-center justify-center cursor-pointer rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                                  Imperial
+                              </Label>
+                          </div>
+                      </RadioGroup>
+                  </div>
                 </CardContent>
             </Card>
 

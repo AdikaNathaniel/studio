@@ -2,16 +2,14 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { UserRole } from '@/lib/types';
 import type { User } from '@/lib/types';
 
 interface AuthContextType {
   user: User | null;
-  role: UserRole;
-  login: (email: string, password: string, roleOverride?: UserRole) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   loading: boolean;
-  setRole: (role: UserRole) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -29,7 +27,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     // In a real app, you would verify a token from a cookie or localStorage
-    // For this demo, we will start logged out.
     const storedUser = sessionStorage.getItem('user');
     if (storedUser) {
         setUser(JSON.parse(storedUser));
@@ -37,32 +34,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(false);
   }, []);
 
-  const login = async (email: string, password: string, roleOverride?: UserRole): Promise<void> => {
+  const login = async (email: string, password: string): Promise<void> => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
             const mockUserEntry = mockUsers[email];
-
-            // Handle sign-in
-            if (mockUserEntry && mockUserEntry.password_dont_use === password && !roleOverride) {
+            if (mockUserEntry && mockUserEntry.password_dont_use === password) {
                 sessionStorage.setItem('user', JSON.stringify(mockUserEntry.user));
                 setUser(mockUserEntry.user);
                 resolve();
-            } 
-            // Handle sign-up
-            else if (roleOverride) {
-                 const newUser: User = {
-                    name: 'New User',
-                    email,
-                    role: roleOverride,
-                };
-                sessionStorage.setItem('user', JSON.stringify(newUser));
-                setUser(newUser);
-                resolve();
-            }
-            else {
+            } else {
                 reject(new Error('Invalid email or password'));
             }
         }, 500);
+    });
+  };
+
+  const signup = async (name: string, email: string, password: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (mockUsers[email]) {
+          return reject(new Error('User with this email already exists.'));
+        }
+        const newUser: User = {
+          name,
+          email,
+          role: 'operator', // Default role for new users
+        };
+        // Add to our mock database
+        mockUsers[email] = { password_dont_use: password, user: newUser };
+        sessionStorage.setItem('user', JSON.stringify(newUser));
+        setUser(newUser);
+        resolve();
+      }, 500);
     });
   };
 
@@ -70,23 +73,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     sessionStorage.removeItem('user');
     setUser(null);
   };
-
-  // This function is for the demo role-switcher on the settings page
-  const setRole = (newRole: UserRole) => {
-    if (user) {
-      const updatedUser = { ...user, role: newRole };
-      setUser(updatedUser);
-      sessionStorage.setItem('user', JSON.stringify(updatedUser));
-    }
-  };
   
   const value = { 
-    user, 
-    role: user?.role || 'view-only',
-    login, 
+    user,
+    login,
+    signup,
     logout, 
     loading,
-    setRole,
   };
 
   return (

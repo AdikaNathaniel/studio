@@ -48,16 +48,6 @@ function AppHeader() {
 
 function AppSidebar() {
   const pathname = usePathname();
-  const { role } = useAuth();
-
-  const visibleNavItems = navItems.filter(item => {
-    if (role === 'view-only') {
-      return ['/', '/activity', '/alerts'].includes(item.href);
-    }
-    return true;
-  });
-
-  const isSettingsVisible = role !== 'view-only';
 
   return (
     <Sidebar collapsible="icon">
@@ -145,7 +135,7 @@ function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {visibleNavItems.map((item) => (
+          {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
@@ -166,26 +156,24 @@ function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
-        {isSettingsVisible && (
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === settingsItem.href}
-                tooltip={{
-                  children: settingsItem.label,
-                  side: 'right',
-                  align: 'center',
-                }}
-              >
-                <Link href={settingsItem.href}>
-                  <settingsItem.icon />
-                  <span>{settingsItem.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === settingsItem.href}
+              tooltip={{
+                children: settingsItem.label,
+                side: 'right',
+                align: 'center',
+              }}
+            >
+              <Link href={settingsItem.href}>
+                <settingsItem.icon />
+                <span>{settingsItem.label}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );
@@ -193,21 +181,13 @@ function AppSidebar() {
 
 function BottomNavBar() {
   const pathname = usePathname();
-  const { role } = useAuth();
   
   const allNavItems = [...navItems, settingsItem];
-
-  const visibleNavItems = allNavItems.filter(item => {
-    if (role === 'view-only') {
-      return ['/', '/activity', '/alerts'].includes(item.href);
-    }
-    return true;
-  });
 
   return (
     <footer className="fixed bottom-0 z-10 w-full border-t bg-background/95 backdrop-blur-sm md:hidden">
       <nav className="mx-auto flex h-16 max-w-md items-center justify-around px-4">
-        {visibleNavItems.map((item) => (
+        {allNavItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}

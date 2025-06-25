@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useActionState } from 'react';
@@ -8,16 +9,13 @@ import { Button } from '@/components/ui/button';
 import { AlertCircle, Loader2, CloudSun } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import WeatherChart from './weather-chart';
-import { useAuth } from '@/context/auth-context';
 import { Skeleton } from '../ui/skeleton';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
-  const { role } = useAuth();
-  const isViewOnly = role === 'view-only';
 
   return (
-    <Button type="submit" className="w-full" disabled={pending || isViewOnly}>
+    <Button type="submit" className="w-full" disabled={pending}>
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CloudSun className="mr-2 h-4 w-4" />}
       Get 7-Day Forecast
     </Button>
