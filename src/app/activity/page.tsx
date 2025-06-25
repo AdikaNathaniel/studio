@@ -4,13 +4,14 @@ import NodeActivationChart from "@/components/activity/node-activation-chart";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import BirdActivityPredictor from "@/components/dashboard/bird-activity-predictor";
 
 export default function ActivityPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Activity Monitoring"
-        description="Analyze bird activity and system performance with detailed charts."
+        description="Analyze bird activity and system performance with detailed charts and AI-powered predictions."
       />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
@@ -35,6 +36,11 @@ export default function ActivityPage() {
             </Suspense>
           </CardContent>
         </Card>
+      </div>
+      <div className="grid grid-cols-1">
+        <Suspense fallback={<Skeleton className="h-[450px]" />}>
+          <BirdActivityPredictor />
+        </Suspense>
       </div>
     </div>
   );
