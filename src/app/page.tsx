@@ -8,6 +8,7 @@ import type { ChartConfig } from "@/components/ui/chart";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { cn } from '@/lib/utils';
 import React from 'react';
+import Link from 'next/link';
 
 const chartData = [
   { hour: '02', activity: 75 },
@@ -76,9 +77,9 @@ function ActivityChart() {
   );
 }
 
-function StatCard({ title, value, icon: Icon, details, colorClass, gradientClass }: { title: string, value: string, icon: React.ElementType, details?: React.ReactNode, colorClass?: string, gradientClass?: string }) {
-  return (
-    <Card className={cn("text-primary-foreground", colorClass, gradientClass)}>
+function StatCard({ href, title, value, icon: Icon, details, colorClass, gradientClass }: { href?: string, title: string, value: string, icon: React.ElementType, details?: React.ReactNode, colorClass?: string, gradientClass?: string }) {
+  const content = (
+    <Card className={cn("text-primary-foreground h-full", colorClass, gradientClass, href && "transition-all hover:ring-2 hover:ring-ring")}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <Icon className="h-6 w-6 text-primary-foreground/80" />
@@ -89,6 +90,16 @@ function StatCard({ title, value, icon: Icon, details, colorClass, gradientClass
       </CardContent>
     </Card>
   );
+  
+  if (href) {
+    return (
+      <Link href={href}>
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }
 
 function QuickActions() {
@@ -96,8 +107,12 @@ function QuickActions() {
         <div className="space-y-4">
             <h2 className="text-xl font-semibold tracking-tight">Quick Actions</h2>
             <div className="grid grid-cols-2 gap-4">
-                <Button variant="secondary" className="h-12 text-base">Alerts</Button>
-                <Button variant="secondary" className="h-12 text-base">Report</Button>
+                <Button variant="secondary" className="h-12 text-base" asChild>
+                    <Link href="/alerts">Alerts</Link>
+                </Button>
+                <Button variant="secondary" className="h-12 text-base" asChild>
+                    <Link href="/logs">Report</Link>
+                </Button>
             </div>
         </div>
     )
@@ -115,6 +130,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <StatCard 
+            href="/nodes"
             title="Active Nodes" 
             value="10" 
             icon={Wifi} 
@@ -134,6 +150,7 @@ export default function DashboardPage() {
             gradientClass="bg-gradient-to-br from-yellow-500 to-purple-600"
         />
         <StatCard 
+            href="/logs"
             title="System Health" 
             value="89%" 
             icon={HeartPulse} 
@@ -146,6 +163,7 @@ export default function DashboardPage() {
             colorClass="bg-primary"
         />
         <StatCard 
+            href="/alerts"
             title="Last Activity" 
             value="00:00" 
             icon={Clock} 
