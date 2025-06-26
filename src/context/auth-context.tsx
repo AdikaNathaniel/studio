@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
@@ -12,7 +12,7 @@ import {
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import type { User } from '@/lib/types';
-import { getUserProfile, createUserProfile, updateUserProfile } from '@/services/user-service';
+
 
 interface AuthContextType {
   user: User | null;
@@ -29,31 +29,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const handleUser = useCallback(async (firebaseUser: FirebaseUser | null) => {
-    if (firebaseUser) {
-      // User is signed in, get full profile from Firestore.
-      const userProfile = await getUserProfile(firebaseUser.uid);
-      if (userProfile) {
-        setUser(userProfile);
-      } else {
-        // This case might happen if a user exists in Auth but not in Firestore.
-        // Let's create a profile for them.
-        const newUser = { uid: firebaseUser.uid, name: firebaseUser.displayName, email: firebaseUser.email };
-        await createUserProfile(newUser);
-        const newProfile = await getUserProfile(firebaseUser.uid);
-        setUser(newProfile);
-      }
-    } else {
-      // User is signed out.
-      setUser(null);
-    }
-    setLoading(false);
-  }, []);
-
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, handleUser);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        if (firebaseUser) {
+            // In a real app, you'd fetch the full user profile from a database here.
+            // For this mock, we'll just use the basic info from Firebase Auth
+            // and add some default mock data.
+            const mockUser: User = {
+                uid: firebaseUser.uid,
+                name: firebaseUser.displayName,
+                email: firebaseUser.email,
+                role: 'admin',
+                phone: '+1 (555) 123-4567',
+                farmInfo: {
+                    name: 'Green Valley Farms',
+                    size: '120 Hectares',
+                    latitude: '36.7783',
+                    longitude: '-119.4179'
+                }
+            };
+            setUser(mockUser);
+        } else {
+            setUser(null);
+        }
+        setLoading(false);
+    });
+
     return () => unsubscribe();
-  }, [handleUser]);
+  }, []);
 
   const login = async (email: string, password: string): Promise<void> => {
     await signInWithEmailAndPassword(auth, email, password);
@@ -63,33 +66,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signup = async (name: string, email: string, password: string): Promise<void> => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     if (userCredential.user) {
-      // Set the user's display name in their Firebase auth profile
       await updateProfile(userCredential.user, { displayName: name });
-      
-      // Create their profile document in Firestore
-      await createUserProfile({ uid: userCredential.user.uid, name, email });
-
-      // Manually trigger handleUser to set the full profile in state
-      await handleUser(userCredential.user);
+      // This will trigger onAuthStateChanged to log the user in with mock data.
     }
   };
 
   const updateUser = async (data: Partial<User>) => {
     if (!user) throw new Error("No user is logged in.");
-
-    // Update Firebase Auth profile if name is changing
-    if (data.name && data.name !== user.name) {
-        if (auth.currentUser) {
-            await updateProfile(auth.currentUser, { displayName: data.name });
-        }
+    
+    // This is a mock update. In a real app, this would write to a database.
+    console.log("Updating user with:", data);
+    const updatedUser = { ...user, ...data };
+    
+    // If farmInfo is part of the update, merge it.
+    if (data.farmInfo) {
+        updatedUser.farmInfo = { ...user.farmInfo, ...data.farmInfo };
     }
-    
-    // Update Firestore document
-    await updateUserProfile(user.uid, data);
-    
-    // Refresh user state
-    const updatedProfile = await getUserProfile(user.uid);
-    setUser(updatedProfile);
+
+    setUser(updatedUser);
+    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate async operation
   };
 
   const logout = async () => {
