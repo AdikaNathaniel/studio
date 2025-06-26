@@ -76,7 +76,7 @@ export default function NodesTable() {
     const newNode: Node = {
       id: newNodeId,
       location: { x: data.x, y: data.y },
-      status: 'active',
+      status: 'inactive',
       lastPing: new Date().toISOString(),
       battery: 100,
       health: 'ok',
