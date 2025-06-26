@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart, Loader2 } from 'lucide-react';
+import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart, Loader2, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   SidebarProvider,
@@ -18,8 +18,11 @@ import {
   SidebarFooter,
   SidebarTrigger,
   SidebarInset,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { useAuth } from '@/context/auth-context';
+import type { User as AuthUser } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 const navItems = [
   { href: '/', icon: LayoutGrid, label: 'Dashboard' },
@@ -46,7 +49,7 @@ function AppHeader() {
   );
 }
 
-function AppSidebar() {
+function AppSidebar({ user }: { user: AuthUser | null }) {
   const pathname = usePathname();
 
   return (
@@ -173,6 +176,34 @@ function AppSidebar() {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          <SidebarSeparator className="my-1" />
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              className="h-auto w-full justify-start p-2 text-left"
+              tooltip={{
+                children: (
+                  <div className="text-left">
+                    <div className="font-bold">{user?.name}</div>
+                    <div className="text-xs text-muted-foreground">{user?.email}</div>
+                  </div>
+                ),
+                side: 'right',
+                align: 'start',
+              }}
+            >
+              <Link href="/settings">
+                <Avatar className="size-9">
+                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="person portrait" alt={user?.name ?? ''} />
+                  <AvatarFallback>{user?.name?.[0].toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <div className="ml-2 flex flex-col group-data-[collapsible=icon]:hidden">
+                  <span className="text-sm font-semibold leading-none">{user?.name}</span>
+                  <span className="text-xs leading-none text-muted-foreground">{user?.email}</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
@@ -249,7 +280,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar user={user} />
       <SidebarInset>
         <div className="flex min-h-screen flex-col">
             <AppHeader />
