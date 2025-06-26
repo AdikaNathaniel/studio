@@ -76,13 +76,13 @@ export const mockNodeActivations = [
 ];
 
 export const mockDeterrentResponses = [
-  { day: 'Mon', speaker: 45, servo: 60 },
-  { day: 'Tue', speaker: 50, servo: 65 },
-  { day: 'Wed', speaker: 55, servo: 70 },
-  { day: 'Thu', speaker: 48, servo: 62 },
-  { day: 'Fri', speaker: 60, servo: 80 },
-  { day: 'Sat', speaker: 70, servo: 90 },
-  { day: 'Sun', speaker: 65, servo: 85 },
+  { day: 'Mon', speaker: 45 },
+  { day: 'Tue', speaker: 50 },
+  { day: 'Wed', speaker: 55 },
+  { day: 'Thu', speaker: 48 },
+  { day: 'Fri', speaker: 60 },
+  { day: 'Sat', speaker: 70 },
+  { day: 'Sun', speaker: 65 },
 ];
 
 export const mockFalseAlertRate = [
