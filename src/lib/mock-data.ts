@@ -3,14 +3,33 @@ import { subDays, subHours, subMinutes } from 'date-fns';
 
 const now = new Date('2025-06-25T12:00:00.000Z');
 
-export const mockNodes: Node[] = [
-  { id: 'FS-N001', location: { x: 10, y: 25 }, status: 'active', lastPing: subMinutes(now, 5).toISOString(), battery: 95, health: 'ok' },
-  { id: 'FS-N002', location: { x: 50, y: 75 }, status: 'active', lastPing: subMinutes(now, 12).toISOString(), battery: 80, health: 'ok' },
-  { id: 'FS-N003', location: { x: 80, y: 15 }, status: 'inactive', lastPing: subHours(now, 6).toISOString(), battery: 30, health: 'warning' },
-  { id: 'FS-N004', location: { x: 120, y: 100 }, status: 'active', lastPing: subMinutes(now, 30).toISOString(), battery: 65, health: 'ok' },
-  { id: 'FS-N005', location: { x: 200, y: 150 }, status: 'inactive', lastPing: subDays(now, 2).toISOString(), battery: 0, health: 'error' },
-  { id: 'FS-N006', location: { x: 35, y: 180 }, status: 'active', lastPing: subMinutes(now, 2).toISOString(), battery: 15, health: 'warning' },
-];
+const generateMockNodes = (count: number): Node[] => {
+  const nodes: Node[] = [];
+  for (let i = 1; i <= count; i++) {
+    const id = `FS-N${String(i).padStart(3, '0')}`;
+    const status = Math.random() > 0.2 ? 'active' : 'inactive';
+    const battery = status === 'inactive' && Math.random() > 0.5 ? 0 : Math.floor(Math.random() * 80) + 20;
+    let health: Node['health'] = 'ok';
+    if (battery < 20 && battery > 0) {
+        health = 'warning';
+    } else if (battery === 0 || (status === 'inactive' && Math.random() > 0.7)) {
+        health = 'error';
+    }
+
+    nodes.push({
+      id,
+      location: { x: Math.floor(Math.random() * 200), y: Math.floor(Math.random() * 200) },
+      status,
+      lastPing: subMinutes(now, Math.floor(Math.random() * 60 * (status === 'active' ? 1 : 24))).toISOString(),
+      battery,
+      health,
+    });
+  }
+  return nodes;
+};
+
+export const mockNodes: Node[] = generateMockNodes(12);
+
 
 export const mockAlerts: Alert[] = [
   { id: 'A001', nodeId: 'FS-N001', timestamp: subMinutes(now, 15).toISOString(), severity: 'low' },

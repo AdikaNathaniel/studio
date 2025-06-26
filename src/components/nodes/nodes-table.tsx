@@ -11,10 +11,20 @@ import { useToast } from "@/hooks/use-toast";
 import { mockNodes } from "@/lib/mock-data";
 import type { Node } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
-import { Wifi, Plus, LayoutGrid, Volume2 } from "lucide-react";
+import { Wifi, Plus, LayoutGrid, Volume2, MoreHorizontal, Trash2 } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Dialog,
   DialogContent,
@@ -55,6 +65,7 @@ export default function NodesTable() {
   const [nodes, setNodes] = useState<Node[]>(mockNodes);
   const [selectedNode, setSelectedNode] = useState<Node | null>(nodes.length > 0 ? nodes[0] : null);
   const [isAddNodeDialogOpen, setIsAddNodeDialogOpen] = useState(false);
+  const [nodeToDelete, setNodeToDelete] = useState<Node | null>(null);
   
   const [gridClasses, setGridClasses] = useState('grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8');
   const [customColsInput, setCustomColsInput] = useState(8);
@@ -106,6 +117,15 @@ export default function NodesTable() {
       title: `Activating Speaker on ${nodeId}`,
       description: "A command has been sent to the node's speaker.",
     });
+  };
+
+  const handleRemoveNode = (nodeId: string) => {
+    setNodes(prev => prev.filter(n => n.id !== nodeId));
+    toast({ title: "Node Removed", description: `Node ${nodeId} has been removed.` });
+    setNodeToDelete(null);
+    if (selectedNode?.id === nodeId) {
+      setSelectedNode(null);
+    }
   };
 
   const getNodeHealthColor = (node: Node): string => {
@@ -266,29 +286,57 @@ export default function NodesTable() {
           </Form>
         </DialogContent>
       </Dialog>
+      
+      <AlertDialog open={!!nodeToDelete} onOpenChange={(open) => !open && setNodeToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently remove node{' '}
+              <span className="font-bold">{nodeToDelete?.id}</span> and all its data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => handleRemoveNode(nodeToDelete!.id)}>
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
 
       {selectedNode ? (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Node Details</CardTitle>
+            <CardTitle>Node Details: {selectedNode.id}</CardTitle>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)}>
-                <Wifi className="mr-2 h-4 w-4" />
-                Ping
-              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" disabled={selectedNode.status === 'inactive'}>
-                    Intervene
+                  <Button variant="outline" size="sm">
+                    Actions
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Manual Actions</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => handleActivateSpeaker(selectedNode.id)}>
-                    <Volume2 className="mr-2 h-4 w-4" />
+                  <DropdownMenuLabel>Node Actions</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => handlePing(selectedNode.id)}>
+                    <Wifi className="mr-2" />
+                    Ping Node
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleActivateSpeaker(selectedNode.id)}
+                    disabled={selectedNode.status === 'inactive'}
+                  >
+                    <Volume2 className="mr-2" />
                     Activate Speaker
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:bg-destructive/90 focus:text-destructive-foreground"
+                    onClick={() => setNodeToDelete(selectedNode)}
+                  >
+                    <Trash2 className="mr-2" />
+                    Remove Node
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -338,6 +386,7 @@ export default function NodesTable() {
                 <TableHead>Health</TableHead>
                 <TableHead>Battery</TableHead>
                 <TableHead>Last Activity</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -355,6 +404,38 @@ export default function NodesTable() {
                   <TableCell>{node.status === 'inactive' ? <Badge variant="secondary">N/A</Badge> : getHealthBadge(node.health)}</TableCell>
                   <TableCell>{node.battery}%</TableCell>
                   <TableCell>{formatDistanceToNow(new Date(node.lastPing), { addSuffix: true })}</TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => handlePing(node.id)}>
+                          <Wifi className="mr-2 h-4 w-4" />
+                          <span>Ping</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          disabled={node.status === 'inactive'}
+                          onClick={() => handleActivateSpeaker(node.id)}
+                        >
+                          <Volume2 className="mr-2 h-4 w-4" />
+                          <span>Activate Speaker</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => setNodeToDelete(node)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          <span>Remove</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
