@@ -3,6 +3,14 @@ export type User = {
   uid: string;
   name: string | null;
   email: string | null;
+  role?: 'admin' | 'viewer';
+  phone?: string;
+  farmInfo?: {
+    name: string;
+    size: string;
+    latitude: string;
+    longitude: string;
+  };
 };
 
 export type Node = {
