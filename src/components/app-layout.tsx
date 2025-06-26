@@ -23,6 +23,7 @@ import {
 import { useAuth } from '@/context/auth-context';
 import type { User as AuthUser } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { ThemeSwitcher } from './theme-switcher';
 
 const navItems = [
   { href: '/', icon: LayoutGrid, label: 'Dashboard' },
@@ -44,6 +45,7 @@ function AppHeader() {
           <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500"></span>
           <span className="sr-only">Notifications</span>
         </Button>
+        <ThemeSwitcher />
       </div>
     </header>
   );
