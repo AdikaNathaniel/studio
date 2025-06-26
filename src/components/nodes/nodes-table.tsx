@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { mockNodes } from "@/lib/mock-data";
 import type { Node } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
-import { Wifi, Plus, LayoutGrid } from "lucide-react";
+import { Wifi, Plus, LayoutGrid, Volume2, Zap } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -101,6 +101,20 @@ export default function NodesTable() {
     }, 2000);
   };
   
+  const handleActivateSpeaker = (nodeId: string) => {
+    toast({
+      title: `Activating Speaker on ${nodeId}`,
+      description: "A command has been sent to the node's speaker.",
+    });
+  };
+  
+  const handleActivateServo = (nodeId: string) => {
+     toast({
+      title: `Activating Servo on ${nodeId}`,
+      description: "A command has been sent to the node's servo.",
+    });
+  };
+
   const getNodeHealthColor = (node: Node): string => {
     if (node.status === 'inactive') {
       return 'bg-red-600 text-destructive-foreground hover:bg-red-600/90 border-transparent';
@@ -265,10 +279,31 @@ export default function NodesTable() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Node Details</CardTitle>
-            <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)}>
-              <Wifi className="mr-2 h-4 w-4" />
-              Ping
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)}>
+                <Wifi className="mr-2 h-4 w-4" />
+                Ping
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" disabled={selectedNode.status === 'inactive'}>
+                    Intervene
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Manual Actions</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => handleActivateSpeaker(selectedNode.id)}>
+                    <Volume2 className="mr-2 h-4 w-4" />
+                    Activate Speaker
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleActivateServo(selectedNode.id)}>
+                    <Zap className="mr-2 h-4 w-4" />
+                    Activate Servo
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
