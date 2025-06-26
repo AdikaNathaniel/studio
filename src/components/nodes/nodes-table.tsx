@@ -265,7 +265,7 @@ export default function NodesTable() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Node Details</CardTitle>
-            <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)} disabled={selectedNode.status === 'inactive'}>
+            <Button variant="outline" size="sm" onClick={() => handlePing(selectedNode.id)}>
               <Wifi className="mr-2 h-4 w-4" />
               Ping
             </Button>
