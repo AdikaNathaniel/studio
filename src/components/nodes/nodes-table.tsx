@@ -129,19 +129,16 @@ export default function NodesTable() {
   };
 
   const getNodeHealthColor = (node: Node): string => {
-    if (node.status === 'inactive') {
-      return 'bg-red-600 text-destructive-foreground hover:bg-red-600/90 border-transparent';
+    if (node.status === 'inactive' || node.health === 'error') {
+      return 'bg-destructive text-destructive-foreground hover:bg-destructive/90 border-transparent';
     }
-    switch (node.health) {
-      case 'ok':
-        return 'bg-green-600 text-primary-foreground hover:bg-green-600/90 border-transparent';
-      case 'warning':
-        return 'bg-yellow-500 text-primary-foreground hover:bg-yellow-500/90 border-transparent';
-      case 'error':
-        return 'bg-red-600 text-destructive-foreground hover:bg-red-600/90 border-transparent';
-      default:
-        return 'bg-secondary hover:bg-secondary/80 border-transparent';
+    if (node.health === 'warning') {
+        return 'bg-chart-3 text-primary-foreground hover:bg-chart-3/90 border-transparent';
     }
+    if (node.health === 'ok') {
+        return 'bg-primary text-primary-foreground hover:bg-primary/90 border-transparent';
+    }
+    return 'bg-secondary text-secondary-foreground hover:bg-secondary/80 border-transparent';
   };
 
   const getHealthBadge = (health: Node['health']) => {
@@ -323,13 +320,17 @@ export default function NodesTable() {
                     <Wifi className="mr-2" />
                     Ping Node
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleActivateSpeaker(selectedNode.id)}
-                    disabled={selectedNode.status === 'inactive'}
-                  >
-                    <Volume2 className="mr-2" />
-                    Activate Speaker
-                  </DropdownMenuItem>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger disabled={selectedNode.status === 'inactive'}>
+                      <Volume2 className="mr-2" />
+                      Intervene
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuItem onClick={() => handleActivateSpeaker(selectedNode.id)}>
+                        Activate Speaker
+                      </DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="text-destructive focus:bg-destructive/90 focus:text-destructive-foreground"
