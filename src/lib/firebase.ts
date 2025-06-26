@@ -10,6 +10,12 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Check for missing or placeholder API key
+if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes('your_api_key')) {
+  throw new Error('Firebase API key is missing or is still a placeholder. Please update your .env file with the correct credentials from your Firebase project settings.');
+}
+
+
 // Initialize Firebase for SSR
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
