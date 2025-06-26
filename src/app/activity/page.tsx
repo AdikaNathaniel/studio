@@ -4,7 +4,7 @@ import NodeActivationChart from "@/components/activity/node-activation-chart";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import WeatherForecast from "@/components/activity/weather-forecast";
+import BirdActivityPredictor from "@/components/dashboard/bird-activity-predictor";
 
 export default function ActivityPage() {
   return (
@@ -38,8 +38,8 @@ export default function ActivityPage() {
         </Card>
       </div>
       <div className="grid grid-cols-1">
-        <Suspense fallback={<Skeleton className="h-[500px]" />}>
-          <WeatherForecast />
+        <Suspense fallback={<Skeleton className="h-[450px]" />}>
+          <BirdActivityPredictor />
         </Suspense>
       </div>
     </div>

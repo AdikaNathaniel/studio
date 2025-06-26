@@ -1,28 +1,26 @@
 'use server';
 
-import { getWeatherSummary } from '@/ai/flows/weather-summary-flow';
-import type { WeatherSummaryOutput } from '@/ai/types';
+import { predictBirdActivity } from '@/ai/flows/predict-bird-activity';
+import type { PredictBirdActivityOutput } from '@/ai/flows/predict-bird-activity';
+import { mockDetectionFrequency } from '@/lib/mock-data';
 
-type State = {
+type PredictBirdActivityState = {
   message?: string | null;
-  result?: WeatherSummaryOutput | null;
+  result?: PredictBirdActivityOutput | null;
 };
 
-// Default coordinates for the farm. In a real app, you would get these from user settings.
-const FARM_LATITUDE = 36.7783;
-const FARM_LONGITUDE = -119.4179;
-
-export async function getWeatherForecastAction(
-  prevState: State,
+export async function predictBirdActivityAction(
+  prevState: PredictBirdActivityState,
   formData: FormData
-): Promise<State> {
+): Promise<PredictBirdActivityState> {
   try {
-    const result = await getWeatherSummary({ latitude: FARM_LATITUDE, longitude: FARM_LONGITUDE });
+    // In a real app, you might fetch this data dynamically.
+    const result = await predictBirdActivity({ detectionFrequency: mockDetectionFrequency });
     return { result };
   } catch (error) {
     console.error(error);
     return {
-      message: 'Failed to get weather forecast. Please try again later.',
+      message: 'Failed to predict bird activity. Please try again later.',
     };
   }
 }
