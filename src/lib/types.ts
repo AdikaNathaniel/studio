@@ -1,10 +1,8 @@
 
-export type UserRole = 'admin' | 'operator' | 'view-only';
-
 export type User = {
-  name: string;
-  email: string;
-  role: UserRole;
+  uid: string;
+  name: string | null;
+  email: string | null;
 };
 
 export type Node = {
