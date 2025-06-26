@@ -8,7 +8,7 @@ const generateMockNodes = (count: number): Node[] => {
   for (let i = 1; i <= count; i++) {
     const id = `FS-N${String(i).padStart(3, '0')}`;
     const status = Math.random() > 0.2 ? 'active' : 'inactive';
-    const battery = status === 'inactive' && Math.random() > 0.5 ? 0 : Math.floor(Math.random() * 80) + 20;
+    const battery = status === 'inactive' && Math.random() > 0.5 ? 0 : Math.floor(Math.random() * 101);
     let health: Node['health'] = 'ok';
     if (battery < 20 && battery > 0) {
         health = 'warning';
