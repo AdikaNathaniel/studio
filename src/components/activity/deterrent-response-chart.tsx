@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
@@ -7,7 +8,6 @@ import type { ChartConfig } from '@/components/ui/chart';
 
 const chartConfig = {
   speaker: { label: 'Speaker', color: 'hsl(var(--chart-1))' },
-  servo: { label: 'Servo', color: 'hsl(var(--chart-2))' },
 } satisfies ChartConfig;
 
 export default function DeterrentResponseChart() {
@@ -19,7 +19,6 @@ export default function DeterrentResponseChart() {
         <YAxis tickLine={false} axisLine={false} tickMargin={8} />
         <Tooltip content={<ChartTooltipContent />} />
         <Line dataKey="speaker" type="monotone" stroke="var(--color-speaker)" strokeWidth={2} dot={false} />
-        <Line dataKey="servo" type="monotone" stroke="var(--color-servo)" strokeWidth={2} dot={false} />
       </LineChart>
     </ChartContainer>
   );

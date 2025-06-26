@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { mockNodes } from "@/lib/mock-data";
 import type { Node } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
-import { Wifi, Plus, LayoutGrid, Volume2, Zap } from "lucide-react";
+import { Wifi, Plus, LayoutGrid, Volume2 } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -105,13 +105,6 @@ export default function NodesTable() {
     toast({
       title: `Activating Speaker on ${nodeId}`,
       description: "A command has been sent to the node's speaker.",
-    });
-  };
-  
-  const handleActivateServo = (nodeId: string) => {
-     toast({
-      title: `Activating Servo on ${nodeId}`,
-      description: "A command has been sent to the node's servo.",
     });
   };
 
@@ -296,10 +289,6 @@ export default function NodesTable() {
                   <DropdownMenuItem onClick={() => handleActivateSpeaker(selectedNode.id)}>
                     <Volume2 className="mr-2 h-4 w-4" />
                     Activate Speaker
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleActivateServo(selectedNode.id)}>
-                    <Zap className="mr-2 h-4 w-4" />
-                    Activate Servo
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
