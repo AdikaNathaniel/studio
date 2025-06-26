@@ -1,4 +1,4 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/predict-bird-activity.ts';
+// Genkit flows are imported here to be available for the development server.
