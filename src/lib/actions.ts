@@ -1,9 +1,10 @@
+
 'use server';
 
 import { getWeatherSummary } from "@/ai/flows/weather-summary-flow";
 import { predictBirdActivity } from "@/ai/flows/predict-bird-activity";
+import { generateDailyBriefing } from "@/ai/flows/generate-daily-briefing-flow";
 import { mockDetectionFrequency } from "./mock-data";
-import { getWeeklyForecast } from "@/services/weather-service";
 
 type FormState = {
     message: string | null;
@@ -43,6 +44,20 @@ export async function predictBirdActivityAction(
     try {
       // In a real app, this data would be fetched from a database.
       const result = await predictBirdActivity({ detectionFrequency: mockDetectionFrequency });
+      return { message: null, result };
+    } catch (e: any) {
+      console.error(e);
+      return { message: e.message || "An unexpected error occurred." };
+    }
+}
+
+export async function generateDailyBriefingAction(
+    prevState: FormState,
+    formData: FormData
+): Promise<FormState> {
+    try {
+      const location = await getFarmLocation();
+      const result = await generateDailyBriefing(location);
       return { message: null, result };
     } catch (e: any) {
       console.error(e);

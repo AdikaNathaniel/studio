@@ -7,6 +7,7 @@ import RecentAlerts from "@/components/dashboard/recent-alerts";
 import ActivitySlideshow from "@/components/dashboard/activity-slideshow";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import DailyBriefing from "@/components/dashboard/daily-briefing";
 
 export default function DashboardPage() {
   return (
@@ -18,6 +19,10 @@ export default function DashboardPage() {
 
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <HealthCards />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton className="h-[250px] w-full" />}>
+        <DailyBriefing />
       </Suspense>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
