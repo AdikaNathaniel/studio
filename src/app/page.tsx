@@ -11,29 +11,36 @@ import { Loader2 } from 'lucide-react';
 
 function LoadingScreen() {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-        <div className="flex items-center gap-4 mb-4">
-          <svg
-            width="64"
-            height="64"
-            viewBox="0 0 32 32"
-            fill="none"
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#1A1A2E]">
+        <div className="flex items-center justify-center mb-4 relative w-32 h-32 animate-spin-slow">
+           <svg
+            width="128"
+            height="128"
+            viewBox="0 0 100 100"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path d="M16 0L29.8564 8V24L16 32L2.14359 24V8L16 0Z" fill="url(#paint0_linear_splash)" />
-            <path d="M16 3.0641L27.7128 9.5V22.5L16 28.9359L4.28718 22.5V9.5L16 3.0641Z" fill="url(#paint1_linear_splash)" />
-            <path d="M16 5.89744L25.5692 11V21L16 26.1026L6.43077 21V11L16 5.89744Z" fill="url(#paint2_linear_splash)" />
-            <path d="M16 8.73077L22.2564 12.25V19.75L16 23.2692L9.74359 19.75V12.25L16 8.73077Z" fill="url(#paint3_linear_splash)" />
             <defs>
-              <linearGradient id="paint0_linear_splash" x1="16" y1="0" x2="16" y2="32" gradientUnits="userSpaceOnUse"><stop stopColor="#00A99D" /><stop offset="1" stopColor="#00E5D7" /></linearGradient>
-              <linearGradient id="paint1_linear_splash" x1="16" y1="3.0641" x2="16" y2="28.9359" gradientUnits="userSpaceOnUse"><stop stopColor="#2D295D" /><stop offset="1" stopColor="#252159" /></linearGradient>
-              <linearGradient id="paint2_linear_splash" x1="16" y1="5.89744" x2="16" y2="26.1026" gradientUnits="userSpaceOnUse"><stop stopColor="#00A99D" /><stop offset="1" stopColor="#00E5D7" /></linearGradient>
-              <linearGradient id="paint3_linear_splash" x1="16" y1="8.73077" x2="16" y2="23.2692" gradientUnits="userSpaceOnUse"><stop stopColor="#2D295D" /><stop offset="1" stopColor="#252159" /></linearGradient>
+              <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style={{ stopColor: '#00F260', stopOpacity: 1 }} />
+                <stop offset="100%" style={{ stopColor: '#0575E6', stopOpacity: 1 }} />
+              </linearGradient>
             </defs>
+            <g transform="translate(50,50)">
+              {[...Array(6)].map((_, i) => (
+                <path
+                  key={i}
+                  transform={`rotate(${i * 60})`}
+                  fill="url(#logoGradient)"
+                  d="M0,-45 L20,-25 -20,-25 Z"
+                />
+              ))}
+            </g>
           </svg>
-          <h1 className="text-4xl font-bold text-primary">Farm Sentinel</h1>
         </div>
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="absolute bottom-8 text-center w-full">
+            <p className="text-sm text-gray-400">from</p>
+            <p className="text-lg font-bold text-white tracking-widest">AURA</p>
+        </div>
       </div>
     );
 }
