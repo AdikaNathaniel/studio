@@ -38,7 +38,8 @@ export default function SignUpPage() {
     try {
       await signup(name, email, password);
       // Redirect will be handled by the effect hook after state update.
-    } catch (err: any)      setError(err.message || "Failed to create an account.");
+    } catch (err: any) {
+      setError(err.message || "Failed to create an account.");
       setLoading(false);
     }
   };
