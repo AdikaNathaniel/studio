@@ -39,10 +39,13 @@ const weatherSummaryFlow = ai.defineFlow(
     outputSchema: WeatherSummaryOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const llmResponse = await prompt(input);
+    const output = llmResponse.output;
+
     if (!output) {
-      throw new Error("The AI model did not return a valid output.");
+      throw new Error("The AI model did not return a valid output. Please try again.");
     }
+    
     return output;
   }
 );
