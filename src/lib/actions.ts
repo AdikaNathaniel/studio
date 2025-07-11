@@ -1,3 +1,51 @@
 'use server';
 
-// This file is reserved for server actions.
+import { getWeatherSummary } from "@/ai/flows/weather-summary-flow";
+import { predictBirdActivity } from "@/ai/flows/predict-bird-activity";
+import { mockDetectionFrequency } from "./mock-data";
+import { getWeeklyForecast } from "@/services/weather-service";
+
+type FormState = {
+    message: string | null;
+    result?: any;
+};
+
+// A mock function to get the user's configured farm location.
+// In a real app, this would come from the user's profile in a database.
+async function getFarmLocation() {
+    return {
+        latitude: 36.7783, // Default to Fresno, CA
+        longitude: -119.4179
+    }
+}
+
+export async function getWeatherForecastAction(
+  prevState: FormState,
+  formData: FormData
+): Promise<FormState> {
+  try {
+    const location = await getFarmLocation();
+    const result = await getWeatherSummary({ 
+        latitude: location.latitude, 
+        longitude: location.longitude 
+    });
+    return { message: null, result };
+  } catch (e: any) {
+    console.error(e);
+    return { message: e.message || "An unexpected error occurred." };
+  }
+}
+
+export async function predictBirdActivityAction(
+    prevState: FormState,
+    formData: FormData
+  ): Promise<FormState> {
+    try {
+      // In a real app, this data would be fetched from a database.
+      const result = await predictBirdActivity({ detectionFrequency: mockDetectionFrequency });
+      return { message: null, result };
+    } catch (e: any) {
+      console.error(e);
+      return { message: e.message || "An unexpected error occurred." };
+    }
+}
