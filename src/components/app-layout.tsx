@@ -144,7 +144,7 @@ function AppSidebar({ user }: { user: AuthUser | null }) {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href || (pathname === '/' && item.href === '/')}
+                isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
                 tooltip={{
                   children: item.label,
                   side: 'right',
@@ -243,25 +243,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isAuthPage = pathname === '/signin' || pathname === '/signup';
+  const isSplashPage = pathname === '/';
 
-  useEffect(() => {
-    if (loading) {
-      return;
-    }
-    if (!user && !isAuthPage) {
-      router.replace(`/signin?redirect=${pathname}`);
-    }
-    if (user && isAuthPage) {
-      router.replace('/');
-    }
-  }, [user, loading, router, pathname, isAuthPage]);
-
+  // If loading, or on an auth page, or if there's no user and we're not on an auth page yet, don't render the main layout.
+  // The logic in pages will handle what to show (spinners, redirects, etc.)
   if (loading) {
-    return (
+     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
-    )
+    );
+  }
+  
+  // The splash screen on `/` handles its own logic, so we pass children through.
+  if(isSplashPage) {
+    return <>{children}</>
   }
 
   if (isAuthPage) {
@@ -272,12 +268,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     )
   }
 
+  // If we reach here, it's an authenticated page, but we double-check for a user.
   if (!user) {
+    // This can happen briefly during redirects. Show a loader.
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
-    )
+    );
   }
 
   return (
