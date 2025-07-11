@@ -38,14 +38,13 @@ export default function SignUpPage() {
     try {
       await signup(name, email, password);
       // Redirect will be handled by the effect hook after state update.
-    } catch (err: any) {
-      setError(err.message || "Failed to create an account.");
+    } catch (err: any)      setError(err.message || "Failed to create an account.");
       setLoading(false);
     }
   };
 
+  // If we find a user, show a loader while we redirect.
   if (user) {
-    // Render nothing or a loader while redirecting
     return (
         <div className="flex min-h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />

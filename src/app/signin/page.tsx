@@ -39,8 +39,8 @@ export default function SignInPage() {
     }
   };
 
+  // If we find a user, show a loader while we redirect.
   if (user) {
-    // Render nothing or a loader while redirecting
     return (
         <div className="flex min-h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />

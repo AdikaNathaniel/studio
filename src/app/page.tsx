@@ -49,24 +49,29 @@ export default function LandingPage() {
     }
   }, [user, loading, router]);
 
-  // While checking auth status, show a loader.
+  // While checking auth status, or if the user is found, show a loader
+  // This covers the time it takes to check auth AND the time it takes to redirect.
   if (loading || user) {
     return <LoadingScreen />;
   }
   
   // If not loading and no user, show the landing page.
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen text-white">
+    <div className="relative flex flex-col items-center justify-center min-h-screen text-white bg-black">
+      {/* Background Image */}
       <Image
         src="https://placehold.co/1920x1080.png"
-        alt="Farm background"
+        alt="A beautiful farm at sunrise"
         layout="fill"
         objectFit="cover"
         className="absolute inset-0 z-0 opacity-40"
         data-ai-hint="farm sunrise"
+        priority // Ensures the image loads first
       />
+      {/* Dark Overlay */}
       <div className="absolute inset-0 bg-black/50 z-10" />
 
+      {/* Content */}
       <div className="relative z-20 flex flex-col items-center justify-center text-center p-4">
         <div className="flex items-center gap-4 mb-4">
            <svg
