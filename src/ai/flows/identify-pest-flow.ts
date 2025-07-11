@@ -3,31 +3,10 @@
  * @fileOverview A pest identification AI agent.
  *
  * - identifyPest - A function that handles the pest identification process.
- * - IdentifyPestInput - The input type for the identifyPest function.
- * - IdentifyPestOutput - The return type for the identifyPest function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-export const IdentifyPestInputSchema = z.object({
-  photoDataUri: z
-    .string()
-    .describe(
-      "A photo of a potential pest (insect, weed, or fungus), as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-  userNotes: z.string().describe('Any additional notes from the user about where the pest was found or its behavior.').optional(),
-});
-export type IdentifyPestInput = z.infer<typeof IdentifyPestInputSchema>;
-
-export const IdentifyPestOutputSchema = z.object({
-  isPest: z.boolean().describe('Whether or not the image contains a recognizable agricultural pest.'),
-  pestName: z.string().describe('The common name of the identified pest.'),
-  description: z.string().describe("A detailed description of the pest, its lifecycle, and characteristics."),
-  impact: z.string().describe("The potential impact of this pest on crops."),
-  recommendations: z.string().describe("High-level, non-pesticide recommendations for managing or controlling the pest."),
-});
-export type IdentifyPestOutput = z.infer<typeof IdentifyPestOutputSchema>;
+import { IdentifyPestInputSchema, IdentifyPestOutputSchema, type IdentifyPestInput, type IdentifyPestOutput } from '@/ai/types';
 
 export async function identifyPest(input: IdentifyPestInput): Promise<IdentifyPestOutput> {
   return identifyPestFlow(input);

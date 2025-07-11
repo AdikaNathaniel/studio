@@ -19,3 +19,23 @@ export const WeatherSummaryOutputSchema = z.object({
   forecast: z.array(ForecastDataSchema).describe('The structured 7-day forecast data.'),
 });
 export type WeatherSummaryOutput = z.infer<typeof WeatherSummaryOutputSchema>;
+
+
+export const IdentifyPestInputSchema = z.object({
+  photoDataUri: z
+    .string()
+    .describe(
+      "A photo of a potential pest (insect, weed, or fungus), as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+  userNotes: z.string().describe('Any additional notes from the user about where the pest was found or its behavior.').optional(),
+});
+export type IdentifyPestInput = z.infer<typeof IdentifyPestInputSchema>;
+
+export const IdentifyPestOutputSchema = z.object({
+  isPest: z.boolean().describe('Whether or not the image contains a recognizable agricultural pest.'),
+  pestName: z.string().describe('The common name of the identified pest.'),
+  description: z.string().describe("A detailed description of the pest, its lifecycle, and characteristics."),
+  impact: z.string().describe("The potential impact of this pest on crops."),
+  recommendations: z.string().describe("High-level, non-pesticide recommendations for managing or controlling the pest."),
+});
+export type IdentifyPestOutput = z.infer<typeof IdentifyPestOutputSchema>;
