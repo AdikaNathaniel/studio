@@ -11,36 +11,8 @@ import { Loader2 } from 'lucide-react';
 
 function LoadingScreen() {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#1A1A2E]">
-        <div className="flex items-center justify-center mb-4 relative w-32 h-32 animate-spin-slow">
-           <svg
-            width="128"
-            height="128"
-            viewBox="0 0 100 100"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style={{ stopColor: '#00F260', stopOpacity: 1 }} />
-                <stop offset="100%" style={{ stopColor: '#0575E6', stopOpacity: 1 }} />
-              </linearGradient>
-            </defs>
-            <g transform="translate(50,50)">
-              {[...Array(6)].map((_, i) => (
-                <path
-                  key={i}
-                  transform={`rotate(${i * 60})`}
-                  fill="url(#logoGradient)"
-                  d="M0,-45 L20,-25 -20,-25 Z"
-                />
-              ))}
-            </g>
-          </svg>
-        </div>
-        <div className="absolute bottom-8 text-center w-full">
-            <p className="text-sm text-gray-400">from</p>
-            <p className="text-lg font-bold text-white tracking-widest">AURA</p>
-        </div>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
 }
@@ -57,61 +29,64 @@ export default function LandingPage() {
   }, [user, loading, router]);
 
   // While checking auth status, or if the user is found, show a loader
-  // This covers the time it takes to check auth AND the time it takes to redirect.
   if (loading || user) {
     return <LoadingScreen />;
   }
   
   // If not loading and no user, show the landing page.
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen text-white bg-black">
-      {/* Background Image */}
-      <Image
-        src="https://placehold.co/1920x1080.png"
-        alt="A beautiful farm at sunrise"
-        layout="fill"
-        objectFit="cover"
-        className="absolute inset-0 z-0 opacity-40"
-        data-ai-hint="farm sunrise"
-        priority // Ensures the image loads first
-      />
-      {/* Dark Overlay */}
-      <div className="absolute inset-0 bg-black/50 z-10" />
+    <div className="flex flex-col h-screen bg-background text-white p-6">
+      <div className="flex-grow flex flex-col justify-center">
+        <div className="grid grid-cols-2 gap-2 mb-8">
+            <Image
+                src="https://placehold.co/400x400.png"
+                width={200}
+                height={200}
+                alt="Agriculture technology"
+                className="rounded-lg border-2 border-primary/50"
+                data-ai-hint="agriculture technology"
+            />
+            <Image
+                src="https://placehold.co/400x400.png"
+                width={200}
+                height={200}
+                alt="Wheat analysis"
+                className="rounded-lg border-2 border-blue-500/50"
+                data-ai-hint="wheat analysis"
+            />
+            <Image
+                src="https://placehold.co/400x400.png"
+                width={200}
+                height={200}
+                alt="Farmer with tablet"
+                className="rounded-lg border-2 border-blue-500/50"
+                data-ai-hint="farmer tablet"
+            />
+            <Image
+                src="https://placehold.co/400x400.png"
+                width={200}
+                height={200}
+                alt="Smart farm"
+                className="rounded-lg border-2 border-primary/50"
+                data-ai-hint="smart farm"
+            />
+        </div>
 
-      {/* Content */}
-      <div className="relative z-20 flex flex-col items-center justify-center text-center p-4">
-        <div className="flex items-center gap-4 mb-4">
-           <svg
-            width="80"
-            height="80"
-            viewBox="0 0 32 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M16 0L29.8564 8V24L16 32L2.14359 24V8L16 0Z" fill="url(#paint0_linear_landing)" />
-            <path d="M16 3.0641L27.7128 9.5V22.5L16 28.9359L4.28718 22.5V9.5L16 3.0641Z" fill="url(#paint1_linear_landing)" />
-            <path d="M16 5.89744L25.5692 11V21L16 26.1026L6.43077 21V11L16 5.89744Z" fill="url(#paint2_linear_landing)" />
-            <path d="M16 8.73077L22.2564 12.25V19.75L16 23.2692L9.74359 19.75V12.25L16 8.73077Z" fill="url(#paint3_linear_landing)" />
-            <defs>
-                <linearGradient id="paint0_linear_landing" x1="16" y1="0" x2="16" y2="32" gradientUnits="userSpaceOnUse"><stop stopColor="hsl(var(--primary))" /><stop offset="1" stopColor="hsl(var(--primary) / 0.7)" /></linearGradient>
-                <linearGradient id="paint1_linear_landing" x1="16" y1="3.0641" x2="16" y2="28.9359" gradientUnits="userSpaceOnUse"><stop stopColor="#2D295D" /><stop offset="1" stopColor="#252159" /></linearGradient>
-                <linearGradient id="paint2_linear_landing" x1="16" y1="5.89744" x2="16" y2="26.1026" gradientUnits="userSpaceOnUse"><stop stopColor="hsl(var(--primary))" /><stop offset="1" stopColor="hsl(var(--primary) / 0.7)" /></linearGradient>
-                <linearGradient id="paint3_linear_landing" x1="16" y1="8.73077" x2="16" y2="23.2692" gradientUnits="userSpaceOnUse"><stop stopColor="#2D295D" /><stop offset="1" stopColor="#252159" /></linearGradient>
-            </defs>
-          </svg>
-          <h1 className="text-5xl font-bold tracking-tight">Farm Sentinel</h1>
+        <div className="text-center">
+            <h1 className="text-4xl font-bold mb-2">Get Started</h1>
+            <p className="text-muted-foreground mb-10">
+                Protect Your farm anywhere and all the time.
+            </p>
         </div>
-        <p className="max-w-xl mt-4 mb-8 text-lg text-slate-300">
-          Your intelligent partner in agriculture. Monitor node health, predict bird activity, and protect your crops with advanced IoT and AI technology.
-        </p>
-        <div className="flex gap-4">
-          <Button asChild size="lg">
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-6 rounded-xl">
             <Link href="/signin">Sign In</Link>
-          </Button>
-          <Button asChild variant="secondary" size="lg">
-            <Link href="/signup">Sign Up</Link>
-          </Button>
-        </div>
+        </Button>
+        <Button asChild variant="outline" size="lg" className="border-blue-500 text-white hover:bg-blue-500/10 hover:text-white font-bold py-6 rounded-xl">
+            <Link href="/signup">Create an account</Link>
+        </Button>
       </div>
     </div>
   );
