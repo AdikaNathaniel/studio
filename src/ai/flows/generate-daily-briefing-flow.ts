@@ -34,16 +34,14 @@ const prompt = ai.definePrompt({
   name: 'generateDailyBriefingPrompt',
   tools: [getWeatherForecastTool, getSystemStatusTool],
   output: { schema: GenerateDailyBriefingOutputSchema },
-  prompt: `You are a helpful agricultural assistant providing a daily briefing for a farmer.
+  prompt: `You are an agricultural assistant. Your task is to provide a daily briefing for a farmer.
 
-  1.  First, get the 7-day weather forecast using the getWeatherForecast tool for the farm's location: latitude: {{{location.latitude}}}, longitude: {{{location.longitude}}}. From the forecast data, create a simple, one-sentence summary for *today's* weather.
-  
-  2.  Next, get the current system status using the getSystemStatusTool. Provide a one-sentence summary of the system's health.
-  
-  3.  Then, analyze the provided bird detection frequency data from the last 24 hours to predict today's activity. Be concise.
-  
-  4.  Finally, combine all this information to populate the output JSON object.
-  
+  Follow these steps:
+  1.  Get the weather forecast for the farm's location: latitude: {{{location.latitude}}}, longitude: {{{location.longitude}}}.
+  2.  Get the current system status.
+  3.  Analyze the provided bird detection data.
+  4.  Use the information from the tools and the data to generate a farmer-friendly briefing in the required JSON format.
+
   Bird Detection Frequency Data (last 24 hours):
   {{#each detectionFrequency}}
   - Time: {{time}}, Detections: {{detections}}
@@ -65,11 +63,7 @@ const generateDailyBriefingFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-
-    if (!output) {
-      throw new Error("The AI model did not return a valid output. Please try again.");
-    }
-    
-    return output;
+    return output!;
   }
 );
+
