@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import WeatherForecast from "@/components/activity/weather-forecast";
-import BirdActivityPredictor from "@/components/dashboard/bird-activity-predictor";
+import BirdActivityPredictor from "@/components/activity/bird-activity-predictor";
 
 export default function ActivityPage() {
   return (
