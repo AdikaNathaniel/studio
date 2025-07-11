@@ -5,3 +5,4 @@ config();
 import './flows/identify-pest-flow';
 import './flows/predict-bird-activity';
 import './flows/generate-daily-briefing-flow';
+import './flows/ask-farm-assistant-flow';
