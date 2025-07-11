@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart, Loader2, User } from 'lucide-react';
+import { Bell, LayoutGrid, Settings, Share2, ShieldAlert, FileText, LineChart, Loader2, User, Bug } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   SidebarProvider,
@@ -30,6 +30,7 @@ const navItems = [
   { href: '/activity', icon: LineChart, label: 'Activity' },
   { href: '/nodes', icon: Share2, label: 'Nodes' },
   { href: '/alerts', icon: ShieldAlert, label: 'Alerts' },
+  { href: '/pest-identification', icon: Bug, label: 'Pest ID' },
   { href: '/logs', icon: FileText, label: 'Logs' },
 ];
 
