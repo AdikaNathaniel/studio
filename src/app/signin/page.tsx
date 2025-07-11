@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +13,6 @@ import { Loader2 } from 'lucide-react';
 
 export default function SignInPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { login, user } = useAuth();
   const [email, setEmail] = useState('admin@sentinel.com');
   const [password, setPassword] = useState('password');
@@ -21,10 +20,11 @@ export default function SignInPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // If the user is already logged in, redirect them to the dashboard.
     if (user) {
-      router.replace(searchParams.get('redirect') || '/');
+      router.replace('/dashboard');
     }
-  }, [user, router, searchParams]);
+  }, [user, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,59 +32,70 @@ export default function SignInPage() {
     setError('');
     try {
       await login(email, password);
-      // Redirect will be handled by the effect hook or the main app layout
+      // Redirect will be handled by the effect hook.
     } catch (err: any) {
       setError(err.message || 'Failed to sign in.');
       setLoading(false);
     }
   };
 
+  if (user) {
+    // Render nothing or a loader while redirecting
+    return (
+        <div className="flex min-h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        </div>
+    );
+  }
+
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="text-2xl">Sign In</CardTitle>
-        <CardDescription>Enter your email below to sign in to your account.</CardDescription>
-      </CardHeader>
-      <form onSubmit={handleLogin}>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={loading}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Input 
-              id="password" 
-              type="password" 
-              required 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-            />
-          </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-        </CardContent>
-        <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full" type="submit" disabled={loading}>
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Sign In
-          </Button>
-            <div className="text-center text-sm">
-              Don&apos;t have an account?{' '}
-              <Link href="/signup" className="underline">
-                  Sign up
-              </Link>
-          </div>
-        </CardFooter>
-      </form>
-    </Card>
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 bg-gray-100 dark:bg-gray-900">
+        <Card className="w-full max-w-sm">
+        <CardHeader>
+            <CardTitle className="text-2xl">Sign In</CardTitle>
+            <CardDescription>Enter your email below to sign in to your account.</CardDescription>
+        </CardHeader>
+        <form onSubmit={handleLogin}>
+            <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                id="email"
+                type="email"
+                placeholder="m@example.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
+                />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="password">Password</Label>
+                <Input 
+                id="password" 
+                type="password" 
+                required 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                />
+            </div>
+                {error && <p className="text-sm text-destructive">{error}</p>}
+            </CardContent>
+            <CardFooter className="flex flex-col gap-4">
+            <Button className="w-full" type="submit" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Sign In
+            </Button>
+                <div className="text-center text-sm">
+                Don&apos;t have an account?{' '}
+                <Link href="/signup" className="underline">
+                    Sign up
+                </Link>
+            </div>
+            </CardFooter>
+        </form>
+        </Card>
+    </div>
   );
 }

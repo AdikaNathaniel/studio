@@ -26,7 +26,7 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { ThemeSwitcher } from './theme-switcher';
 
 const navItems = [
-  { href: '/', icon: LayoutGrid, label: 'Dashboard' },
+  { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
   { href: '/activity', icon: LineChart, label: 'Activity' },
   { href: '/nodes', icon: Share2, label: 'Nodes' },
   { href: '/alerts', icon: ShieldAlert, label: 'Alerts' },
@@ -58,7 +58,7 @@ function AppSidebar({ user }: { user: AuthUser | null }) {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link
-          href="/"
+          href="/dashboard"
           className="flex items-center gap-2"
           aria-label="Farm Sentinel Home"
         >
@@ -144,7 +144,7 @@ function AppSidebar({ user }: { user: AuthUser | null }) {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
+                isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
                 tooltip={{
                   children: item.label,
                   side: 'right',
@@ -237,16 +237,32 @@ function BottomNavBar() {
   );
 }
 
+const PUBLIC_PAGES = ['/', '/signin', '/signup'];
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  const isAuthPage = pathname === '/signin' || pathname === '/signup';
-  const isSplashPage = pathname === '/';
+  const isPublicPage = PUBLIC_PAGES.includes(pathname);
 
-  // If loading, or on an auth page, or if there's no user and we're not on an auth page yet, don't render the main layout.
-  // The logic in pages will handle what to show (spinners, redirects, etc.)
+  useEffect(() => {
+    if (loading) return; 
+
+    // If user is not logged in and is trying to access a private page,
+    // redirect them to the home/landing page.
+    if (!user && !isPublicPage) {
+      router.replace('/');
+    }
+  }, [user, loading, isPublicPage, router, pathname]);
+
+
+  if (isPublicPage) {
+    return <>{children}</>;
+  }
+
+  // If we are trying to access a private page but are still loading auth state,
+  // show a full-page loader.
   if (loading) {
      return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
@@ -254,23 +270,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  
-  // The splash screen on `/` handles its own logic, so we pass children through.
-  if(isSplashPage) {
-    return <>{children}</>
-  }
 
-  if (isAuthPage) {
-    return (
-        <main className="flex min-h-screen flex-col items-center justify-center p-4">
-            {children}
-        </main>
-    )
-  }
-
-  // If we reach here, it's an authenticated page, but we double-check for a user.
+  // If there is no user and we are on a private page (this might happen briefly
+  // before the redirect effect kicks in), show a loader as well.
   if (!user) {
-    // This can happen briefly during redirects. Show a loader.
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -278,6 +281,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // If user is authenticated, show the main app layout for private pages.
   return (
     <SidebarProvider>
       <AppSidebar user={user} />

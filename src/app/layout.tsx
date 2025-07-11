@@ -11,6 +11,7 @@ const ptSans = PT_Sans({
   subsets: ['latin'],
   weight: ['400', '700'],
   style: ['normal', 'italic'],
+  variable: '--font-pt-sans',
 });
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head />
-      <body className={`${ptSans.className} font-body antialiased bg-background`} suppressHydrationWarning>
+      <body className={`${ptSans.variable} font-body antialiased bg-background`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
