@@ -35,13 +35,14 @@ export default function LandingPage() {
   
   // If not loading and no user, show the landing page.
   return (
-    <div className="flex flex-col h-screen bg-background text-white p-6">
-      <div className="flex-grow flex flex-col justify-center">
-        <div className="mb-8">
+    <div className="flex flex-col h-screen bg-background text-foreground p-6">
+      <div className="flex-grow flex flex-col justify-center items-center">
+        <div className="w-full max-w-md mb-8">
             <Image
                 src="https://placehold.co/600x400.png"
                 width={600}
                 height={400}
+                priority
                 alt="A drone flying over a farm, representing smart agriculture technology."
                 className="rounded-lg border-2 border-primary/50 w-full h-auto"
                 data-ai-hint="smart farm drone"
@@ -60,7 +61,7 @@ export default function LandingPage() {
         <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-6 rounded-xl">
             <Link href="/signin">Sign In</Link>
         </Button>
-        <Button asChild variant="outline" size="lg" className="border-blue-500 text-white hover:bg-blue-500/10 hover:text-white font-bold py-6 rounded-xl">
+        <Button asChild variant="outline" size="lg" className="border-primary text-primary-foreground hover:bg-primary/10 font-bold py-6 rounded-xl">
             <Link href="/signup">Create an account</Link>
         </Button>
       </div>
