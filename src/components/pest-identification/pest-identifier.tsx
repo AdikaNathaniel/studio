@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useActionState } from 'react';
@@ -9,13 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, Bug, Check, X, Save } from 'lucide-react';
+import { AlertCircle, Loader2, Bug, Check, X } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Skeleton } from '../ui/skeleton';
-import { useToast } from '@/hooks/use-toast';
-import { savePestIdentification } from '@/firebase/callable';
-import { useAuth } from '@/context/auth-context';
-
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -59,9 +56,6 @@ export default function PestIdentifier() {
   const initialState = { message: null, result: null };
   const [state, dispatch] = useActionState(identifyPestAction, initialState);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const { toast } = useToast();
-  const { user } = useAuth();
-  const [isSaving, setIsSaving] = useState(false);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -73,35 +67,6 @@ export default function PestIdentifier() {
       reader.readAsDataURL(file);
     } else {
         setPreviewUrl(null);
-    }
-  };
-  
-  const handleSaveToLog = async () => {
-    if (!state.result || !user?.farmInfo?.name) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "No result to save or user not properly configured."
-        });
-        return;
-    }
-    
-    setIsSaving(true);
-    try {
-        await savePestIdentification({ ...state.result, farmId: user.farmInfo.name });
-        toast({
-            title: "Success",
-            description: "Pest identification has been saved to the log."
-        });
-    } catch (error: any) {
-        console.error("Failed to save pest identification:", error);
-        toast({
-            variant: "destructive",
-            title: "Save Failed",
-            description: error.message || "Could not save the identification."
-        });
-    } finally {
-        setIsSaving(false);
     }
   };
 
@@ -149,10 +114,6 @@ export default function PestIdentifier() {
                                 {state.result.isPest ? <Check className="h-6 w-6 text-green-500" /> : <X className="h-6 w-6 text-destructive" />}
                                 <h3 className="text-xl font-semibold">{state.result.pestName}</h3>
                             </div>
-                             <Button size="sm" onClick={handleSaveToLog} disabled={isSaving || !state.result.isPest}>
-                                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                                Save to Log
-                            </Button>
                         </div>
 
                         <div>
