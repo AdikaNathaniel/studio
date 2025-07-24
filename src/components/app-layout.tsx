@@ -35,6 +35,14 @@ const navItems = [
   { href: '/logs', icon: FileText, label: 'Logs' },
 ];
 
+const mobileNavItems = [
+  { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
+  { href: '/activity', icon: LineChart, label: 'Activity' },
+  { href: '/nodes', icon: Share2, label: 'Nodes' },
+  { href: '/alerts', icon: ShieldAlert, label: 'Alerts' },
+  { href: '/assistant', icon: MessageSquare, label: 'Assistant' },
+];
+
 const settingsItem = { href: '/settings', icon: Settings, label: 'Settings' };
 
 function AppHeader() {
@@ -57,7 +65,7 @@ function AppSidebar({ user }: { user: AuthUser | null }) {
   const pathname = usePathname();
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar>
       <SidebarHeader>
         <Link
           href="/dashboard"
@@ -216,13 +224,11 @@ function AppSidebar({ user }: { user: AuthUser | null }) {
 
 function BottomNavBar() {
   const pathname = usePathname();
-  
-  const allNavItems = [...navItems, settingsItem];
 
   return (
     <footer className="fixed bottom-0 z-10 w-full border-t bg-background/95 backdrop-blur-sm md:hidden">
       <nav className="mx-auto flex h-16 max-w-md items-center justify-around px-4">
-        {allNavItems.map((item) => (
+        {mobileNavItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
@@ -232,6 +238,7 @@ function BottomNavBar() {
             )}
           >
             <item.icon className="size-6" />
+            <span className="text-xs">{item.label}</span>
           </Link>
         ))}
       </nav>
