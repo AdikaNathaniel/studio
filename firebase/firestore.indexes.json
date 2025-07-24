@@ -1,4 +1,3 @@
-
 {
   "indexes": [
     {
@@ -37,6 +36,16 @@
           "fieldPath": "eventType",
           "order": "ASCENDING"
         },
+        {
+          "fieldPath": "timestamp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "pest-log",
+      "queryScope": "COLLECTION",
+      "fields": [
         {
           "fieldPath": "timestamp",
           "order": "DESCENDING"

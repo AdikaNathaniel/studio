@@ -1,45 +1,46 @@
-
-// See https://firebase.google.com/docs/firestore/security/get-started
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can only read and write their own data.
+    // Allow users to read and write their own data.
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Farms data can be read by authenticated users. Write access is restricted.
+    // Farm-specific data
     match /farms/{farmId} {
-      allow read: if request.auth != null;
-      // Further rules would restrict who can write to farm details.
-      // For now, we'll keep it locked down.
-      allow write: if false;
+        // Allow read access for authenticated users, but you might want to lock this down
+        // to specific users associated with the farm.
+        allow read: if request.auth != null; 
+        
+        match /nodes/{nodeId} {
+            // Only authenticated app users can read node data.
+            // Node writes would happen via a secure backend (e.g. nodePing http function)
+            allow read: if request.auth != null;
+            allow write: if false; // Disallow direct client writes
+        }
+        
+        match /alerts/{alertId} {
+            // Alerts are written by backend functions, read by authenticated users.
+            allow read: if request.auth != null;
+            allow write: if false;
+        }
 
-      // Nodes can be read by authenticated users.
-      match /nodes/{nodeId} {
-        allow read: if request.auth != null;
-        // Node updates should only come from our trusted Cloud Functions
-        // or the node itself (if using IoT auth).
-        allow write: if false; 
-      }
-
-      // Alerts can be read by authenticated users.
-      match /alerts/{alertId} {
-        allow read: if request.auth != null;
-        // Alerts should only be created by our trusted Cloud Functions.
-        allow create: if false;
-        allow update, delete: if false;
-      }
-
-      // Logs can be read by authenticated users.
-      match /logs/{logId} {
-        allow read: if request.auth != null;
-        // Logs should only be created by our trusted Cloud Functions.
-        allow create: if false;
-        allow update, delete: if false;
-      }
+        match /logs/{logId} {
+            // Logs are written by backend functions, read by authenticated users.
+            allow read: if request.auth != null;
+            allow write: if false;
+        }
+        
+        match /pest-log/{logId} {
+            // Allow authenticated users to create and read from their own farm's pest log.
+            allow read, create: if request.auth != null;
+            // You might want to add more specific logic, e.g., if user is part of this farm.
+            // For now, any logged-in user can write to any farm they know the ID of.
+            // Consider adding a `farmUsers` collection to manage permissions.
+            allow update, delete: if false; // Disallow updates/deletes for now
+        }
     }
   }
 }

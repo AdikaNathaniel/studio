@@ -1,6 +1,5 @@
-
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 // import { getMessaging } from "firebase-admin/messaging"; // For sending commands
 
 const db = getFirestore();
@@ -72,4 +71,43 @@ export const sendNodeCommand = onCall((request) => {
     // await getMessaging().sendToDevice(deviceRegistrationToken, payload);
 
     return { success: true, message: `Command '${command}' sent to node ${nodeId}.`};
+});
+
+
+/**
+ * Callable function to save a pest identification to the log.
+ */
+export const savePestIdentification = onCall(async (request) => {
+    if (!request.auth) {
+        throw new HttpsError("unauthenticated", "You must be logged in to save data.");
+    }
+
+    const { farmId, isPest, pestName, description, impact, recommendations } = request.data;
+
+    if (!farmId || !pestName) {
+        throw new HttpsError("invalid-argument", "Required fields 'farmId' and 'pestName' are missing.");
+    }
+    
+    if (!isPest) {
+        // We could decide to not save non-pests, but for now we will.
+        // Or throw: new HttpsError("invalid-argument", "Cannot log an item that is not a pest.");
+    }
+
+    const logData = {
+        timestamp: FieldValue.serverTimestamp(),
+        isPest,
+        pestName,
+        description,
+        impact,
+        recommendations,
+        userId: request.auth.uid, // Save which user logged this
+    };
+
+    try {
+        await db.collection(`farms/${farmId}/pest-log`).add(logData);
+        return { success: true };
+    } catch (error) {
+        console.error("Error saving pest identification:", error);
+        throw new HttpsError("internal", "An error occurred while saving the pest log.");
+    }
 });
