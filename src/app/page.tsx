@@ -37,38 +37,14 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col h-screen bg-background text-white p-6">
       <div className="flex-grow flex flex-col justify-center">
-        <div className="grid grid-cols-2 gap-2 mb-8">
+        <div className="mb-8">
             <Image
-                src="https://placehold.co/400x400.png"
-                width={200}
-                height={200}
-                alt="Agriculture technology"
-                className="rounded-lg border-2 border-primary/50"
-                data-ai-hint="agriculture technology"
-            />
-            <Image
-                src="https://placehold.co/400x400.png"
-                width={200}
-                height={200}
-                alt="Wheat analysis"
-                className="rounded-lg border-2 border-blue-500/50"
-                data-ai-hint="wheat analysis"
-            />
-            <Image
-                src="https://placehold.co/400x400.png"
-                width={200}
-                height={200}
-                alt="Farmer with tablet"
-                className="rounded-lg border-2 border-blue-500/50"
-                data-ai-hint="farmer tablet"
-            />
-            <Image
-                src="https://placehold.co/400x400.png"
-                width={200}
-                height={200}
-                alt="Smart farm"
-                className="rounded-lg border-2 border-primary/50"
-                data-ai-hint="smart farm"
+                src="https://placehold.co/600x400.png"
+                width={600}
+                height={400}
+                alt="A drone flying over a farm, representing smart agriculture technology."
+                className="rounded-lg border-2 border-primary/50 w-full h-auto"
+                data-ai-hint="smart farm drone"
             />
         </div>
 
