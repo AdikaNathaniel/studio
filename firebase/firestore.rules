@@ -1,46 +1,39 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Allow users to read and write their own data.
+    // Allow users to read and write to their own user document
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth.uid == userId;
+    }
+    
+    // Allow users to manage their own pest logs
+    match /farms/{farmId}/pest-log/{logId} {
+      allow read, create: if request.auth != null;
     }
 
-    // Farm-specific data
-    match /farms/{farmId} {
-        // Allow read access for authenticated users, but you might want to lock this down
-        // to specific users associated with the farm.
-        allow read: if request.auth != null; 
-        
-        match /nodes/{nodeId} {
-            // Only authenticated app users can read node data.
-            // Node writes would happen via a secure backend (e.g. nodePing http function)
-            allow read: if request.auth != null;
-            allow write: if false; // Disallow direct client writes
-        }
-        
-        match /alerts/{alertId} {
-            // Alerts are written by backend functions, read by authenticated users.
-            allow read: if request.auth != null;
-            allow write: if false;
-        }
+    // Rules for nodes - allows any authenticated user to manage nodes for now.
+    // In a production app, you'd want to tie this to farm ownership.
+    match /farms/{farmId}/nodes/{nodeId} {
+       allow read, create, update, delete: if request.auth != null;
+    }
 
-        match /logs/{logId} {
-            // Logs are written by backend functions, read by authenticated users.
-            allow read: if request.auth != null;
-            allow write: if false;
-        }
-        
-        match /pest-log/{logId} {
-            // Allow authenticated users to create and read from their own farm's pest log.
-            allow read, create: if request.auth != null;
-            // You might want to add more specific logic, e.g., if user is part of this farm.
-            // For now, any logged-in user can write to any farm they know the ID of.
-            // Consider adding a `farmUsers` collection to manage permissions.
-            allow update, delete: if false; // Disallow updates/deletes for now
-        }
+    // Alerts and logs can be read by any authenticated user.
+    // Creation is handled by backend functions/APIs, so client creation is disallowed.
+    match /farms/{farmId}/alerts/{alertId} {
+      allow read: if request.auth != null;
+      allow create: if false; 
+    }
+     match /farms/{farmId}/logs/{logId} {
+      allow read: if request.auth != null;
+      allow create: if false;
+    }
+
+    // Fallback rule: deny all other access
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

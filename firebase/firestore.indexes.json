@@ -1,3 +1,4 @@
+
 {
   "indexes": [
     {
@@ -44,7 +45,7 @@
     },
     {
       "collectionGroup": "pest-log",
-      "queryScope": "COLLECTION",
+      "queryScope": "COLLECTION_GROUP",
       "fields": [
         {
           "fieldPath": "timestamp",
