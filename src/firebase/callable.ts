@@ -1,4 +1,5 @@
-import { functions, httpsCallable } from './firebase';
+import { functions } from '@/lib/firebase';
+import { httpsCallable } from 'firebase/functions';
 import type { IdentifyPestOutput } from '@/ai/types';
 
 type SavePestData = IdentifyPestOutput & { farmId: string };
