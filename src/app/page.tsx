@@ -98,7 +98,7 @@ export default function LandingPage() {
         <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-6 rounded-xl">
             <Link href="/signin">Sign In</Link>
         </Button>
-        <Button asChild variant="outline" size="lg" className="border-primary text-primary-foreground hover:bg-primary/10 font-bold py-6 rounded-xl">
+        <Button asChild variant="outline" size="lg" className="border-primary text-primary hover:bg-primary/10 font-bold py-6 rounded-xl">
             <Link href="/signup">Create an account</Link>
         </Button>
       </div>
