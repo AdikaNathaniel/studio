@@ -27,21 +27,23 @@ const GenerateDailyBriefingOutputSchema = z.object({
 export type GenerateDailyBriefingOutput = z.infer<typeof GenerateDailyBriefingOutputSchema>;
 
 export async function generateDailyBriefing(location: {latitude: number, longitude: number}): Promise<GenerateDailyBriefingOutput> {
-  return generateDailyBriefingFlow({ location, detectionFrequency: mockDetectionFrequency });
+  return generateDailyBriefingFlow({ location });
 }
 
 const prompt = ai.definePrompt({
   name: 'generateDailyBriefingPrompt',
-  tools: [getWeatherForecastTool, getSystemStatusTool],
   output: { schema: GenerateDailyBriefingOutputSchema },
-  prompt: `You are an agricultural assistant. Your task is to provide a daily briefing for a farmer.
+  prompt: `You are an agricultural assistant. Your task is to provide a daily briefing for a farmer based on the data provided.
 
-  Follow these steps:
-  1.  Get the weather forecast for the farm's location: latitude: {{{location.latitude}}}, longitude: {{{location.longitude}}}.
-  2.  Get the current system status.
-  3.  Analyze the provided bird detection data.
-  4.  Use the information from the tools and the data to generate a farmer-friendly briefing in the required JSON format.
+  - Analyze the provided weather, system status, and bird detection data.
+  - Use this information to generate a farmer-friendly briefing in the required JSON format.
 
+  Weather Forecast Data:
+  {{{json weatherForecast}}}
+
+  System Status Data:
+  {{{json systemStatus}}}
+  
   Bird Detection Frequency Data (last 24 hours):
   {{#each detectionFrequency}}
   - Time: {{time}}, Detections: {{detections}}
@@ -57,13 +59,26 @@ const generateDailyBriefingFlow = ai.defineFlow(
         latitude: z.number(),
         longitude: z.number(),
       }),
-      detectionFrequency: z.array(z.any()),
     }),
     outputSchema: GenerateDailyBriefingOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+    // 1. Call tools to gather all necessary data first.
+    const weatherForecast = await getWeatherForecastTool(input.location);
+    const systemStatus = await getSystemStatusTool({});
+    const detectionFrequency = mockDetectionFrequency; // Using mock data as before
+
+    // 2. Pass the gathered data to the prompt.
+    const { output } = await prompt({
+        weatherForecast,
+        systemStatus,
+        detectionFrequency
+    });
+
+    if (!output) {
+      throw new Error("The AI model failed to generate a briefing. Please try again.");
+    }
+
+    return output;
   }
 );
-
