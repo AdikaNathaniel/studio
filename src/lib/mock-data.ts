@@ -28,7 +28,7 @@ const generateMockNodes = (count: number): Node[] => {
   return nodes;
 };
 
-export const mockNodes: Node[] = generateMockNodes(12);
+export const mockNodes: Node[] = generateMockNodes(24);
 
 
 export const mockAlerts: Alert[] = [
@@ -39,6 +39,11 @@ export const mockAlerts: Alert[] = [
   { id: 'A005', nodeId: 'FS-N003', timestamp: subDays(now, 1).toISOString(), severity: 'low' },
   { id: 'A006', nodeId: 'FS-N002', timestamp: subDays(now, 2).toISOString(), severity: 'high', photoUrl: 'https://placehold.co/600x400.png' },
   { id: 'A007', nodeId: 'FS-N006', timestamp: subMinutes(now, 5).toISOString(), severity: 'high' },
+  { id: 'A008', nodeId: 'FS-N008', timestamp: subHours(now, 8).toISOString(), severity: 'low' },
+  { id: 'A009', nodeId: 'FS-N012', timestamp: subHours(now, 12).toISOString(), severity: 'medium', photoUrl: 'https://placehold.co/600x400.png' },
+  { id: 'A010', nodeId: 'FS-N015', timestamp: subDays(now, 3).toISOString(), severity: 'high' },
+  { id: 'A011', nodeId: 'FS-N007', timestamp: subDays(now, 4).toISOString(), severity: 'low' },
+  { id: 'A012', nodeId: 'FS-N011', timestamp: subDays(now, 5).toISOString(), severity: 'medium' },
 ];
 
 export const mockLogs: Log[] = [
@@ -49,6 +54,11 @@ export const mockLogs: Log[] = [
     { id: 'L005', timestamp: subHours(now, 6).toISOString(), nodeId: 'FS-N003', eventType: 'disconnection', details: 'Node lost connection.' },
     { id: 'L006', timestamp: subHours(now, 7).toISOString(), nodeId: 'FS-N003', eventType: 'connection', details: 'Node re-established connection.' },
     { id: 'L007', timestamp: subDays(now, 2).toISOString(), nodeId: 'FS-N005', eventType: 'disconnection', details: 'Node offline. Battery depleted.' },
+    { id: 'L008', timestamp: subHours(now, 8).toISOString(), nodeId: 'FS-N008', eventType: 'alert', details: 'Low severity alert triggered.' },
+    { id: 'L009', timestamp: subHours(now, 12).toISOString(), nodeId: 'FS-N012', eventType: 'alert', details: 'Medium severity alert triggered.' },
+    { id: 'L010', timestamp: subDays(now, 3).toISOString(), nodeId: 'FS-N015', eventType: 'alert', details: 'High severity alert triggered.' },
+    { id: 'L011', timestamp: subDays(now, 3).toISOString(), eventType: 'system', details: 'Weekly maintenance cycle started.' },
+    { id: 'L012', timestamp: subDays(now, 4).toISOString(), nodeId: 'FS-N018', eventType: 'connection', details: 'Node FS-N018 online.' },
 ];
 
 export const mockDetectionFrequency = [
