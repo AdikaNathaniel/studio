@@ -31,7 +31,7 @@ export default function DailyBriefing() {
       <form action={dispatch}>
         <CardHeader>
           <CardTitle>Daily Farm Briefing</CardTitle>
-          <CardDescription>Get a personalized, AI-powered summary of today's conditions.</CardDescription>
+          <CardDescription>Get a personalized summary of today's conditions.</CardDescription>
         </CardHeader>
         <CardContent>
           {pending ? (
