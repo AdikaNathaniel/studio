@@ -1,8 +1,8 @@
 import { functions } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
-import type { IdentifyPestOutput } from '@/ai/types';
+import type { ManagePestOutput } from '@/ai/types';
 
-type SavePestData = IdentifyPestOutput & { farmId: string };
+type SavePestData = ManagePestOutput & { farmId: string };
 
 const _savePestIdentification = httpsCallable<SavePestData, { success: boolean }>(functions, 'savePestIdentification');
 

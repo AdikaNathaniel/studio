@@ -30,7 +30,7 @@ const navItems = [
   { href: '/activity', icon: LineChart, label: 'Activity' },
   { href: '/nodes', icon: Share2, label: 'Nodes' },
   { href: '/alerts', icon: ShieldAlert, label: 'Alerts' },
-  { href: '/pest-identification', icon: Bug, label: 'Pest ID' },
+  { href: '/pest-management', icon: Bug, label: 'Pest Management' },
   { href: '/assistant', icon: MessageSquare, label: 'Assistant' },
   { href: '/logs', icon: FileText, label: 'Logs' },
 ];

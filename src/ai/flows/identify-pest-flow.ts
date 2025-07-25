@@ -1,21 +1,21 @@
 'use server';
 /**
- * @fileOverview A pest identification AI agent.
+ * @fileOverview A pest management AI agent.
  *
- * - identifyPest - A function that handles the pest identification process.
+ * - managePest - A function that handles the pest identification and management advice process.
  */
 
 import {ai} from '@/ai/genkit';
-import { IdentifyPestInputSchema, IdentifyPestOutputSchema, type IdentifyPestInput, type IdentifyPestOutput } from '@/ai/types';
+import { ManagePestInputSchema, ManagePestOutputSchema, type ManagePestInput, type ManagePestOutput } from '@/ai/types';
 
-export async function identifyPest(input: IdentifyPestInput): Promise<IdentifyPestOutput> {
-  return identifyPestFlow(input);
+export async function managePest(input: ManagePestInput): Promise<ManagePestOutput> {
+  return managePestFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'identifyPestPrompt',
-  input: {schema: IdentifyPestInputSchema},
-  output: {schema: IdentifyPestOutputSchema},
+  name: 'managePestPrompt',
+  input: {schema: ManagePestInputSchema},
+  output: {schema: ManagePestOutputSchema},
   prompt: `You are an expert agricultural entomologist and botanist. Your task is to identify a potential pest from an image and user-provided notes.
 
 Analyze the image and the user's notes to identify the pest. If it is not a pest, set the isPest flag to false and explain why.
@@ -30,11 +30,11 @@ User Notes: {{{userNotes}}}
 Pest Photo: {{media url=photoDataUri}}`,
 });
 
-const identifyPestFlow = ai.defineFlow(
+const managePestFlow = ai.defineFlow(
   {
-    name: 'identifyPestFlow',
-    inputSchema: IdentifyPestInputSchema,
-    outputSchema: IdentifyPestOutputSchema,
+    name: 'managePestFlow',
+    inputSchema: ManagePestInputSchema,
+    outputSchema: ManagePestOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);

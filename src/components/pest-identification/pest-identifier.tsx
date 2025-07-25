@@ -4,7 +4,8 @@
 import React, { useState, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
-import { identifyPest, IdentifyPestOutput } from '@/ai/flows/identify-pest-flow';
+import { managePest } from '@/ai/flows/pest-management-flow';
+import type { ManagePestOutput } from '@/ai/flows/pest-management-flow';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,17 +21,17 @@ function SubmitButton() {
   return (
     <Button type="submit" className="w-full" disabled={pending}>
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bug className="mr-2 h-4 w-4" />}
-      Identify Pest
+      Analyze Pest
     </Button>
   );
 }
 
 type FormState = {
   message: string | null;
-  result?: IdentifyPestOutput | null;
+  result?: ManagePestOutput | null;
 };
 
-async function identifyPestAction(prevState: FormState, formData: FormData): Promise<FormState> {
+async function managePestAction(prevState: FormState, formData: FormData): Promise<FormState> {
   const imageFile = formData.get('pestImage') as File;
   const userNotes = formData.get('userNotes') as string;
 
@@ -44,7 +45,7 @@ async function identifyPestAction(prevState: FormState, formData: FormData): Pro
   const photoDataUri = `data:${imageFile.type};base64,${base64}`;
 
   try {
-    const result = await identifyPest({ photoDataUri, userNotes });
+    const result = await managePest({ photoDataUri, userNotes });
     return { message: null, result };
   } catch (e: any) {
     console.error(e);
@@ -52,9 +53,9 @@ async function identifyPestAction(prevState: FormState, formData: FormData): Pro
   }
 }
 
-export default function PestIdentifier() {
+export default function PestManager() {
   const initialState = { message: null, result: null };
-  const [state, dispatch] = useActionState(identifyPestAction, initialState);
+  const [state, dispatch] = useActionState(managePestAction, initialState);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,7 +76,7 @@ export default function PestIdentifier() {
       <form action={dispatch}>
         <CardHeader>
           <CardTitle>Pest Analysis</CardTitle>
-          <CardDescription>Upload an image and add notes to identify a potential pest.</CardDescription>
+          <CardDescription>Upload an image and add notes for analysis and management advice.</CardDescription>
         </CardHeader>
         <CardContent className="grid md:grid-cols-2 gap-8">
             <div className="space-y-4">
